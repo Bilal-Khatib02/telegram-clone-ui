@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
+import { groupAvatarImage, channelAvatarImage } from '../data/mockData';
 
 // شاشة 4: Chat List
 // كل محادثة فيها صورة، اسم، معاينة لآخر رسالة، وقت
@@ -42,7 +43,7 @@ export default function ChatListScreen({ navigation }) {
 
       return (
         <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
-          <Avatar name={contact?.name} color={contact?.avatarColor} />
+          <Avatar name={contact?.name} color={contact?.avatarColor} image={contact?.avatarImage} />
           <View style={styles.chatInfo}>
             <View style={styles.chatTopRow}>
               <Text style={styles.chatName}>{contact?.name}</Text>
@@ -76,7 +77,7 @@ export default function ChatListScreen({ navigation }) {
       const lastMessage = group.messages[group.messages.length - 1];
       return (
         <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
-          <Avatar name={group.name} color={lightTheme.primary} />
+          <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} />
           <View style={styles.chatInfo}>
             <View style={styles.chatTopRow}>
               <Text style={styles.chatName}>{group.name}</Text>
@@ -94,7 +95,7 @@ export default function ChatListScreen({ navigation }) {
     const lastPost = channel.posts[channel.posts.length - 1];
     return (
       <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
-        <Avatar name={channel.name} color={lightTheme.primary} />
+        <Avatar name={channel.name} color={lightTheme.primary} image={channelAvatarImage} />
         <View style={styles.chatInfo}>
           <View style={styles.chatTopRow}>
             <Text style={styles.chatName}>{channel.name}</Text>

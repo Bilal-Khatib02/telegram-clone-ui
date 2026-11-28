@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
+import { groupAvatarImage, channelAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
 
 // شاشة 5: Global Search
@@ -31,6 +32,7 @@ export default function GlobalSearchScreen({ navigation }) {
         navTarget: { screen: 'PrivateChat', params: { chatId: chat.id } },
         name: getContactById(chat.contactId).name,
         color: getContactById(chat.contactId).avatarColor,
+        image: getContactById(chat.contactId).avatarImage,
         key: 'pc' + chat.id,
       }));
 
@@ -41,6 +43,7 @@ export default function GlobalSearchScreen({ navigation }) {
         navTarget: { screen: 'GroupChat', params: { groupId: g.id } },
         name: g.name,
         color: lightTheme.primary,
+        image: groupAvatarImage,
         key: 'g' + g.id,
       }));
 
@@ -51,6 +54,7 @@ export default function GlobalSearchScreen({ navigation }) {
         navTarget: { screen: 'ChannelFeed', params: { channelId: ch.id } },
         name: ch.name,
         color: lightTheme.primary,
+        image: channelAvatarImage,
         key: 'ch' + ch.id,
       }));
 
@@ -66,6 +70,7 @@ export default function GlobalSearchScreen({ navigation }) {
             navTarget: { screen: 'PrivateChat', params: { chatId: chat.id } },
             name: contact.name,
             color: contact.avatarColor,
+            image: contact.avatarImage,
             text: msg.text,
             key: 'm' + msg.id,
           });
@@ -79,6 +84,7 @@ export default function GlobalSearchScreen({ navigation }) {
             navTarget: { screen: 'GroupChat', params: { groupId: group.id } },
             name: group.name,
             color: lightTheme.primary,
+            image: groupAvatarImage,
             text: msg.text,
             key: 'gm' + msg.id,
           });
@@ -121,13 +127,13 @@ export default function GlobalSearchScreen({ navigation }) {
               return <Text style={styles.sectionHeader}>{item.title}</Text>;
             }
 
-            const { navTarget, name, color } = item.data;
+            const { navTarget, name, color, image } = item.data;
             return (
               <TouchableOpacity
                 style={styles.row}
                 onPress={() => navigation.replace(navTarget.screen, navTarget.params)}
               >
-                <Avatar name={name} color={color} size={36} />
+                <Avatar name={name} color={color} image={image} size={36} />
                 <View>
                   <Text style={styles.rowText}>{name}</Text>
                   {item.type === 'message' && (

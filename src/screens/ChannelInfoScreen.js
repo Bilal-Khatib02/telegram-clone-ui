@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, Switch, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
+import { channelAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
 
 // شاشة 17: Channel Info
 // صورة القناة، اسمها، وصفها، رابطها العام، عدد المشتركين + مفتاح الإشعارات
+// مفتاح الإشعارات هون محفوظ فعلياً بـ channel.muted (مش حالة محلية
+// بتنسى حالها لما ترجع عالشاشة)
 export default function ChannelInfoScreen({ route, navigation }) {
   const { channelId } = route.params;
-  const { getChannelById } = useMockData();
+  const { getChannelById, toggleChannelMute } = useMockData();
   const channel = getChannelById(channelId);
-  const [notifications, setNotifications] = useState(true);
 
   return (
     <View style={styles.container}>
@@ -22,7 +24,7 @@ export default function ChannelInfoScreen({ route, navigation }) {
       </View>
 
       <View style={styles.profileSection}>
-        <Avatar name={channel.name} color={lightTheme.primary} size={90} />
+        <Avatar name={channel.name} color={lightTheme.primary} image={channelAvatarImage} size={90} />
         <Text style={styles.name}>{channel.name}</Text>
         <Text style={styles.desc}>{channel.description}</Text>
         <Text style={styles.link}>{channel.publicLink}</Text>
@@ -32,7 +34,7 @@ export default function ChannelInfoScreen({ route, navigation }) {
       <View style={styles.infoSection}>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>الإشعارات</Text>
-          <Switch value={notifications} onValueChange={setNotifications} />
+          <Switch value={!channel.muted} onValueChange={() => toggleChannelMute(channel.id)} />
         </View>
       </View>
 

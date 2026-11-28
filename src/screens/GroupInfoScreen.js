@@ -1,23 +1,24 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, StyleSheet, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
+import { groupAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
 
 // شاشة 13: Group Info
 // صورة المجموعة، اسمها، وصفها، عدد الأعضاء، قائمتهم + تمييز المشرف
-// + رابط للوسائط المشتركة لنفس المجموعة
+// + رابط للوسائط المشتركة الخاصة بنفس المجموعة + مفتاح الإشعارات
 export default function GroupInfoScreen({ route, navigation }) {
   const { groupId } = route.params;
-  const { getGroupById, getContactById, user } = useMockData();
+  const { getGroupById, getContactById, user, toggleGroupMute } = useMockData();
   const group = getGroupById(groupId);
 
   // 'me' مش جهة اتصال عادية (هو المستخدم الحالي)، فبنتعامل معه
   // بشكل خاص لما نعرض قائمة الأعضاء
   const getMemberInfo = (id) =>
     id === 'me'
-      ? { name: user.name, avatarColor: lightTheme.primary }
+      ? { name: user.name, avatarColor: lightTheme.primary, avatarImage: user.avatarImage }
       : getContactById(id);
 
   return (
@@ -29,7 +30,7 @@ export default function GroupInfoScreen({ route, navigation }) {
       </View>
 
       <View style={styles.profileSection}>
-        <Avatar name={group.name} color={lightTheme.primary} size={90} />
+        <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} size={90} />
         <Text style={styles.name}>{group.name}</Text>
         <Text style={styles.desc}>
           {group.description || 'لا يوجد وصف لهاي المجموعة'}
@@ -37,10 +38,17 @@ export default function GroupInfoScreen({ route, navigation }) {
         <Text style={styles.memberCount}>{group.memberIds.length} أعضاء</Text>
       </View>
 
+      {/* مفتاح إشعارات خاص بهاي المجموعة بالذات، محفوظ بالـ group.muted
+          مش سويتش محلي بينسى حاله لما ترجع عالشاشة */}
+      <View style={styles.notifRow}>
+        <Text style={styles.notifLabel}>الإشعارات</Text>
+        <Switch value={!group.muted} onValueChange={() => toggleGroupMute(group.id)} />
+      </View>
+
       <TouchableOpacity
         style={styles.actionRow}
         onPress={() =>
-          navigation.navigate('SharedMedia', { title: group.name })
+          navigation.navigate('SharedMedia', { groupId: group.id, title: group.name })
         }
       >
         <Ionicons name="images-outline" size={20} color={lightTheme.primary} />
@@ -57,7 +65,7 @@ export default function GroupInfoScreen({ route, navigation }) {
           const isAdmin = item === group.adminId;
           return (
             <View style={styles.memberRow}>
-              <Avatar name={contact?.name} color={contact?.avatarColor} size={38} />
+              <Avatar name={contact?.name} color={contact?.avatarColor} image={contact?.avatarImage} size={38} />
               <Text style={styles.memberName}>{contact?.name}</Text>
               {isAdmin && <Text style={styles.adminTag}>مشرف</Text>}
             </View>
@@ -75,6 +83,17 @@ const styles = StyleSheet.create({
   name: { fontSize: 19, fontWeight: '700', color: lightTheme.text, marginTop: 12 },
   desc: { fontSize: 12, color: lightTheme.textSecondary, marginTop: 4, textAlign: 'center', paddingHorizontal: 30 },
   memberCount: { fontSize: 12, color: lightTheme.textSecondary, marginTop: 6 },
+  notifRow: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginTop: 14,
+    borderTopWidth: 1,
+    borderColor: lightTheme.border,
+  },
+  notifLabel: { fontSize: 14, color: lightTheme.textSecondary },
   actionRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',

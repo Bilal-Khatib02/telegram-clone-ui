@@ -52,6 +52,7 @@ export function MockDataProvider({ children }) {
       pinned: false,
       muted: false,
       unreadCount: 0,
+      media: [],
       messages: [],
     };
     setPrivateChats((prev) => [...prev, newChat]);
@@ -115,6 +116,8 @@ export function MockDataProvider({ children }) {
       description: '',
       memberIds: allMembers,
       adminId: 'me',
+      muted: false,
+      media: [],
       messages: [],
     };
     setGroups((prev) => [...prev, newGroup]);
@@ -144,6 +147,27 @@ export function MockDataProvider({ children }) {
     );
   };
 
+  // تبديل حالة كتم الإشعارات لمحادثة/مجموعة/قناة معينة، وبتضل محفوظة
+  // بالـ state طول ما التطبيق مفتوح (كل واحدة إلها حالة خاصة فيها،
+  // مش سويتش عام واحد لكل التطبيق)
+  const toggleChatMute = (chatId) => {
+    setPrivateChats((prev) =>
+      prev.map((c) => (c.id === chatId ? { ...c, muted: !c.muted } : c))
+    );
+  };
+
+  const toggleGroupMute = (groupId) => {
+    setGroups((prev) =>
+      prev.map((g) => (g.id === groupId ? { ...g, muted: !g.muted } : g))
+    );
+  };
+
+  const toggleChannelMute = (channelId) => {
+    setChannels((prev) =>
+      prev.map((ch) => (ch.id === channelId ? { ...ch, muted: !ch.muted } : ch))
+    );
+  };
+
   const createChannel = (name, description) => {
     const newChannel = {
       id: 'ch' + Date.now(),
@@ -151,6 +175,7 @@ export function MockDataProvider({ children }) {
       description,
       publicLink: 't.me/' + name.replace(/\s+/g, '_').toLowerCase(),
       subscribers: 1,
+      muted: false,
       posts: [],
     };
     setChannels((prev) => [...prev, newChannel]);
@@ -174,6 +199,9 @@ export function MockDataProvider({ children }) {
     createGroup,
     createChannel,
     toggleLikePost,
+    toggleChatMute,
+    toggleGroupMute,
+    toggleChannelMute,
     // المظهر
     themeMode,
     setThemeMode,

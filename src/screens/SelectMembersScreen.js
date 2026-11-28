@@ -64,7 +64,7 @@ export default function SelectMembersScreen({ navigation }) {
               <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
                 {isSelected && <Ionicons name="checkmark" size={14} color="#fff" />}
               </View>
-              <Avatar name={item.name} color={item.avatarColor} size={38} />
+              <Avatar name={item.name} color={item.avatarColor} image={item.avatarImage} size={38} />
               <Text style={styles.rowName}>{item.name}</Text>
             </TouchableOpacity>
           );

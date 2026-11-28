@@ -47,7 +47,7 @@ export default function ContactsScreen({ navigation }) {
         )}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.row} onPress={() => openChatWith(item.id)}>
-            <Avatar name={item.name} color={item.avatarColor} size={40} />
+            <Avatar name={item.name} color={item.avatarColor} image={item.avatarImage} size={40} />
             <View>
               <Text style={styles.rowName}>{item.name}</Text>
               <Text style={styles.rowStatus}>{item.status}</Text>

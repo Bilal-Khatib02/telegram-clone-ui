@@ -45,7 +45,7 @@ export default function PrivateChatScreen({ route, navigation }) {
         }
       >
         <Ionicons name="chevron-forward" size={22} color={lightTheme.text} onPress={() => navigation.goBack()} />
-        <Avatar name={contact.name} color={contact.avatarColor} size={34} />
+        <Avatar name={contact.name} color={contact.avatarColor} image={contact.avatarImage} size={34} />
         <View style={{ marginRight: 8, flex: 1 }}>
           <Text style={styles.headerName}>{contact.name}</Text>
           <Text style={styles.headerStatus}>{contact.status}</Text>

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, FlatList, StyleSheet, Image } from 'react
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
-import { channelPostImage } from '../data/mockData';
+import { channelPostImage, channelAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
 
 // شاشة 16: Channel Feed
@@ -25,7 +25,7 @@ export default function ChannelFeedScreen({ route, navigation }) {
           color={lightTheme.text}
           onPress={() => navigation.goBack()}
         />
-        <Avatar name={channel.name} color={lightTheme.primary} size={34} />
+        <Avatar name={channel.name} color={lightTheme.primary} image={channelAvatarImage} size={34} />
         <View style={{ marginRight: 8, flex: 1 }}>
           <Text style={styles.headerName}>{channel.name}</Text>
           <Text style={styles.headerStatus}>{channel.subscribers} مشترك</Text>

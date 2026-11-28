@@ -53,7 +53,7 @@ export default function NewMessageScreen({ navigation }) {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.contactRow} onPress={() => openChatWith(item.id)}>
-            <Avatar name={item.name} color={item.avatarColor} size={38} />
+            <Avatar name={item.name} color={item.avatarColor} image={item.avatarImage} size={38} />
             <Text style={styles.contactName}>{item.name}</Text>
           </TouchableOpacity>
         )}

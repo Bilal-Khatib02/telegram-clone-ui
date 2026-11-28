@@ -22,7 +22,7 @@ export default function SettingsScreen({ navigation }) {
       </View>
 
       <View style={styles.profileRow}>
-        <Avatar name={user.name} color={lightTheme.primary} size={60} />
+        <Avatar name={user.name} color={lightTheme.primary} image={user.avatarImage} size={60} />
         <View style={{ marginRight: 12 }}>
           <Text style={styles.name}>{user.name}</Text>
           <Text style={styles.phone}>{user.phone}</Text>

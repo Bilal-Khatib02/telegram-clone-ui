@@ -10,21 +10,34 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { sharedMediaSample } from '../data/mockData';
+import { useMockData } from '../data/MockDataContext';
 
 const TABS = ['media', 'files', 'links'];
 const TAB_LABELS = { media: 'الوسائط', files: 'الملفات', links: 'الروابط' };
 
 // شاشة 10: Shared Media
 // ثلاث تبويبات: Media (شبكة صور)، Files (قائمة ملفات)، Links (معاينات روابط)
+//
+// الوسائط (media) هون مأخوذة من نفس المحادثة/المجموعة اللي فتحنا
+// منها الشاشة (chat.media أو group.media)، مش نفس الصور الموحّدة لكل
+// محادثة — هيك كل محادثة أو مجموعة إلها صورها الخاصة فعلاً
 export default function SharedMediaScreen({ route, navigation }) {
-  const { title } = route.params;
+  const { title, chatId, groupId } = route.params;
+  const { getPrivateChatById, getGroupById } = useMockData();
   const [activeTab, setActiveTab] = useState('media');
+
+  const chat = chatId ? getPrivateChatById(chatId) : null;
+  const group = groupId ? getGroupById(groupId) : null;
+  const media = chat?.media || group?.media || [];
 
   const renderContent = () => {
     if (activeTab === 'media') {
+      if (media.length === 0) {
+        return <Text style={styles.emptyText}>ما في وسائط مشتركة بهاي المحادثة لسا</Text>;
+      }
       return (
         <FlatList
-          data={sharedMediaSample.media}
+          data={media}
           numColumns={3}
           keyExtractor={(item, index) => 'media-' + index}
           renderItem={({ item, index }) => (
@@ -32,7 +45,7 @@ export default function SharedMediaScreen({ route, navigation }) {
               style={styles.mediaThumb}
               onPress={() =>
                 navigation.navigate('MediaViewer', {
-                  images: sharedMediaSample.media,
+                  images: media,
                   startIndex: index,
                   contactName: title,
                 })
@@ -141,4 +154,5 @@ const styles = StyleSheet.create({
   },
   fileName: { fontSize: 14, color: lightTheme.text, textAlign: 'right' },
   fileSize: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
+  emptyText: { textAlign: 'center', color: lightTheme.textSecondary, marginTop: 30, fontSize: 13 },
 });

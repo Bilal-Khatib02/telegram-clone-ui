@@ -14,6 +14,7 @@ import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
+import { groupAvatarImage } from '../data/mockData';
 
 // ألوان ثابتة لأسماء المرسلين بالمجموعة (كل عضو بلون مختلف)
 const NAME_COLORS = ['#E85C9E', '#3DB86F', '#F2A93B', '#9D6FE0', '#2AABEE'];
@@ -55,7 +56,7 @@ export default function GroupChatScreen({ route, navigation }) {
           color={lightTheme.text}
           onPress={() => navigation.goBack()}
         />
-        <Avatar name={group.name} color={lightTheme.primary} size={34} />
+        <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} size={34} />
         <View style={{ marginRight: 8, flex: 1 }}>
           <Text style={styles.headerName}>{group.name}</Text>
           <Text style={styles.headerStatus}>{group.memberIds.length} أعضاء</Text>

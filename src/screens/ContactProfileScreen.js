@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
@@ -7,12 +7,14 @@ import Avatar from '../components/Avatar';
 
 // شاشة 9: Contact Profile
 // بتعرض بيانات جهة الاتصال اللي فتحناها (بنفس الـ contactId اللي جاي من المحادثة)
-// + زر رجوع للمحادثة + زر فتح الوسائط المشتركة
+// + زر رجوع للمحادثة + زر فتح الوسائط المشتركة (الخاصة بنفس المحادثة)
+// مفتاح الإشعارات هون محفوظ فعلياً بـ chat.muted (مش حالة محلية
+// بتنسى حالها لما ترجع عالشاشة)
 export default function ContactProfileScreen({ route, navigation }) {
   const { contactId, chatId } = route.params;
-  const { getContactById } = useMockData();
+  const { getContactById, getPrivateChatById, toggleChatMute } = useMockData();
   const contact = getContactById(contactId);
-  const [notifications, setNotifications] = useState(true);
+  const chat = getPrivateChatById(chatId);
 
   return (
     <View style={styles.container}>
@@ -23,7 +25,7 @@ export default function ContactProfileScreen({ route, navigation }) {
       </View>
 
       <View style={styles.profileSection}>
-        <Avatar name={contact.name} color={contact.avatarColor} size={100} />
+        <Avatar name={contact.name} color={contact.avatarColor} image={contact.avatarImage} size={100} />
         <Text style={styles.name}>{contact.name}</Text>
         <Text style={styles.status}>{contact.status}</Text>
       </View>
@@ -35,7 +37,7 @@ export default function ContactProfileScreen({ route, navigation }) {
         </View>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>الإشعارات</Text>
-          <Switch value={notifications} onValueChange={setNotifications} />
+          <Switch value={!chat?.muted} onValueChange={() => toggleChatMute(chatId)} />
         </View>
       </View>
 
@@ -50,7 +52,7 @@ export default function ContactProfileScreen({ route, navigation }) {
 
       <TouchableOpacity
         style={styles.actionRow}
-        onPress={() => navigation.navigate('SharedMedia', { contactId, title: contact.name })}
+        onPress={() => navigation.navigate('SharedMedia', { chatId, title: contact.name })}
       >
         <Ionicons name="images-outline" size={20} color={lightTheme.primary} />
         <Text style={styles.actionText}>الوسائط المشتركة</Text>
