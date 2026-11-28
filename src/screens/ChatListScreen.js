@@ -1,97 +1,108 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
-
-// دالة بسيطة توضح شاشة "جاية لاحقاً" للأزرار اللي ما بنينا شاشاتها بعد
-// (البحث، جهات الاتصال، الإعدادات، رسالة جديدة) — رح نستبدلها بالتنقل
-// الحقيقي أول ما نبني تلك الشاشات بالخطوة الجاية.
-function comingSoon(navigation, screenName) {
-  Alert.alert(
-    'قريباً',
-    `شاشة "${screenName}" رح نبنيها بالخطوة الجاية من المشروع`
-  );
-}
-
-function Avatar({ name, color, size = 52 }) {
-  const initial = name?.charAt(0) || '؟';
-  return (
-    <View
-      style={[
-        styles.avatar,
-        { backgroundColor: color || lightTheme.primary, width: size, height: size, borderRadius: size / 2 },
-      ]}
-    >
-      <Text style={styles.avatarText}>{initial}</Text>
-    </View>
-  );
-}
+import Avatar from '../components/Avatar';
 
 // شاشة 4: Chat List
 // كل محادثة فيها صورة، اسم، معاينة لآخر رسالة، وقت
 // + أمثلة: محادثة مثبتة (pinned)، عداد غير مقروء (unreadCount)، محادثة مكتومة (muted)
+// وتحتها المجموعات والقنوات الموجودة، عشان توصل لكل الشاشات من مكان واحد
 export default function ChatListScreen({ navigation }) {
-  const { privateChats, getContactById } = useMockData();
+  const { privateChats, groups, channels, getContactById } = useMockData();
 
   // المحادثات المثبتة بالأول
   const sortedChats = [...privateChats].sort(
     (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)
   );
 
+  // دمج المحادثات الخاصة والمجموعات والقنوات بقائمة واحدة لعرضها بنفس الشكل
+  const combinedData = [
+    ...sortedChats.map((c) => ({ kind: 'private', data: c })),
+    ...groups.map((g) => ({ kind: 'group', data: g })),
+    ...channels.map((ch) => ({ kind: 'channel', data: ch })),
+  ];
+
+  const openItem = (item) => {
+    if (item.kind === 'private') {
+      navigation.navigate('PrivateChat', { chatId: item.data.id });
+    } else if (item.kind === 'group') {
+      navigation.navigate('GroupChat', { groupId: item.data.id });
+    } else {
+      navigation.navigate('ChannelFeed', { channelId: item.data.id });
+    }
+  };
+
   const renderItem = ({ item }) => {
-    const contact = getContactById(item.contactId);
-    const lastMessage = item.messages[item.messages.length - 1];
+    if (item.kind === 'private') {
+      const chat = item.data;
+      const contact = getContactById(chat.contactId);
+      const lastMessage = chat.messages[chat.messages.length - 1];
 
-    return (
-      <TouchableOpacity
-        style={styles.chatRow}
-        onPress={() => navigation.navigate('PrivateChat', { chatId: item.id })}
-      >
-        <Avatar name={contact?.name} color={contact?.avatarColor} />
-
-        <View style={styles.chatInfo}>
-          <View style={styles.chatTopRow}>
-            <Text style={styles.chatName}>{contact?.name}</Text>
-            <Text style={styles.chatTime}>{lastMessage?.time}</Text>
-          </View>
-
-          <View style={styles.chatBottomRow}>
-            <Text style={styles.chatPreview} numberOfLines={1}>
-              {lastMessage?.text}
-            </Text>
-
-            <View style={styles.badgesRow}>
-              {item.muted && (
-                <Ionicons
-                  name="volume-mute"
-                  size={16}
-                  color={lightTheme.textSecondary}
-                  style={{ marginLeft: 6 }}
-                />
-              )}
-              {item.pinned && (
-                <Ionicons
-                  name="pin"
-                  size={14}
-                  color={lightTheme.textSecondary}
-                  style={{ marginLeft: 6 }}
-                />
-              )}
-              {item.unreadCount > 0 && (
-                <View style={styles.unreadBadge}>
-                  <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
-                </View>
-              )}
+      return (
+        <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
+          <Avatar name={contact?.name} color={contact?.avatarColor} />
+          <View style={styles.chatInfo}>
+            <View style={styles.chatTopRow}>
+              <Text style={styles.chatName}>{contact?.name}</Text>
+              <Text style={styles.chatTime}>{lastMessage?.time}</Text>
+            </View>
+            <View style={styles.chatBottomRow}>
+              <Text style={styles.chatPreview} numberOfLines={1}>
+                {lastMessage?.text || 'لا توجد رسائل بعد'}
+              </Text>
+              <View style={styles.badgesRow}>
+                {chat.muted && (
+                  <Ionicons name="volume-mute" size={16} color={lightTheme.textSecondary} style={{ marginLeft: 6 }} />
+                )}
+                {chat.pinned && (
+                  <Ionicons name="pin" size={14} color={lightTheme.textSecondary} style={{ marginLeft: 6 }} />
+                )}
+                {chat.unreadCount > 0 && (
+                  <View style={styles.unreadBadge}>
+                    <Text style={styles.unreadBadgeText}>{chat.unreadCount}</Text>
+                  </View>
+                )}
+              </View>
             </View>
           </View>
+        </TouchableOpacity>
+      );
+    }
+
+    if (item.kind === 'group') {
+      const group = item.data;
+      const lastMessage = group.messages[group.messages.length - 1];
+      return (
+        <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
+          <Avatar name={group.name} color={lightTheme.primary} />
+          <View style={styles.chatInfo}>
+            <View style={styles.chatTopRow}>
+              <Text style={styles.chatName}>{group.name}</Text>
+              <Text style={styles.chatTime}>{lastMessage?.time || ''}</Text>
+            </View>
+            <Text style={styles.chatPreview} numberOfLines={1}>
+              {lastMessage ? lastMessage.text : `${group.memberIds.length} أعضاء`}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+
+    const channel = item.data;
+    const lastPost = channel.posts[channel.posts.length - 1];
+    return (
+      <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
+        <Avatar name={channel.name} color={lightTheme.primary} />
+        <View style={styles.chatInfo}>
+          <View style={styles.chatTopRow}>
+            <Text style={styles.chatName}>{channel.name}</Text>
+            <Text style={styles.chatTime}>{lastPost?.time || ''}</Text>
+          </View>
+          <Text style={styles.chatPreview} numberOfLines={1}>
+            {lastPost?.text || `${channel.subscribers} مشترك`}
+          </Text>
         </View>
       </TouchableOpacity>
     );
@@ -101,33 +112,33 @@ export default function ChatListScreen({ navigation }) {
     <View style={styles.container}>
       {/* الهيدر: العنوان + أيقونات البحث والإعدادات */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => comingSoon(navigation, 'الإعدادات (Settings)')}>
+        <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
           <Ionicons name="settings-outline" size={24} color={lightTheme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>المحادثات</Text>
-        <TouchableOpacity onPress={() => comingSoon(navigation, 'البحث (Global Search)')}>
+        <TouchableOpacity onPress={() => navigation.navigate('GlobalSearch')}>
           <Ionicons name="search" size={22} color={lightTheme.text} />
         </TouchableOpacity>
       </View>
 
       <FlatList
-        data={sortedChats}
-        keyExtractor={(item) => item.id}
+        data={combinedData}
+        keyExtractor={(item) => item.kind + '-' + item.data.id}
         renderItem={renderItem}
       />
 
       {/* زر إنشاء رسالة جديدة */}
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => comingSoon(navigation, 'رسالة جديدة (New Message)')}
+        onPress={() => navigation.navigate('NewMessage')}
       >
         <Ionicons name="create" size={26} color="#fff" />
       </TouchableOpacity>
 
-      {/* وصول سريع لجهات الاتصال (زر سفلي بسيط للديمو) */}
+      {/* وصول سريع لجهات الاتصال */}
       <TouchableOpacity
         style={styles.contactsShortcut}
-        onPress={() => comingSoon(navigation, 'جهات الاتصال (Contacts)')}
+        onPress={() => navigation.navigate('Contacts')}
       >
         <Ionicons name="people" size={20} color={lightTheme.primary} />
         <Text style={styles.contactsShortcutText}>جهات الاتصال</Text>
@@ -155,9 +166,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  avatar: { alignItems: 'center', justifyContent: 'center', marginLeft: 12 },
-  avatarText: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  chatInfo: { flex: 1, borderBottomWidth: 1, borderBottomColor: lightTheme.border, paddingBottom: 10 },
+  chatInfo: {
+    flex: 1,
+    marginRight: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: lightTheme.border,
+    paddingBottom: 10,
+  },
   chatTopRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 4 },
   chatName: { fontSize: 16, fontWeight: '600', color: lightTheme.text },
   chatTime: { fontSize: 12, color: lightTheme.textSecondary },

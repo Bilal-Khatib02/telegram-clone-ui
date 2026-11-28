@@ -12,14 +12,25 @@
 ```
 
 ## الحالة الحالية للمشروع
-تم بناء 4 شاشات من أصل 20:
-1. Welcome
-2. Phone Number
-3. Verification Code
-4. Chat List
+تم بناء الـ20 شاشة كاملة:
 
-باقي الشاشات (المحادثة الخاصة، جهات الاتصال، المجموعات، القنوات،
-الإعدادات...) رح تنضاف بالخطوات الجاية.
+**التسجيل:** 1. Welcome — 2. Phone Number — 3. Verification Code
+
+**الأساسيات:** 4. Chat List — 5. Global Search — 6. Contacts — 7. New Message
+
+**المحادثة الخاصة:** 8. Private Chat — 9. Contact Profile — 10. Shared Media — 11. Media Viewer
+
+**المجموعات:** 12. Group Chat — 13. Group Info — 14. Select Members — 15. Group Details
+
+**القنوات:** 16. Channel Feed — 17. Channel Info — 18. New Channel
+
+**الإعدادات:** 19. Settings — 20. Chat Appearance
+
+كل الشاشات مربوطة ببعض عن طريق `AppNavigator.js`، وكل البيانات (جهات
+اتصال، محادثات، مجموعات، قنوات) محفوظة بمخزن مشترك واحد
+(`MockDataContext.js`) عشان يبقى في ترابط صحيح بين الشاشات — مثلاً
+فتح محادثة "أحمد" من أي مكان بالتطبيق بيوديك لنفس محادثته ونفس
+بروفايله، مش لحدا ثاني.
 
 ---
 
@@ -76,23 +87,43 @@ npx expo start --web
 
 ```
 telegram-clone/
-├── App.js                      # نقطة انطلاق التطبيق
+├── App.js                        # نقطة انطلاق التطبيق
+├── AI_PROMPTS.md                 # توثيق البرومبت المستخدم مع الـ AI
 ├── src/
+│   ├── components/
+│   │   ├── Avatar.js             # دائرة الصورة (قابلة لإعادة الاستخدام بكل الشاشات)
+│   │   └── MessageBubble.js      # فقاعة الرسالة (بُنيت بمساعدة AI، انظر AI_PROMPTS.md)
 │   ├── data/
-│   │   ├── mockData.js         # البيانات الوهمية الثابتة (جهات اتصال، محادثات...)
-│   │   └── MockDataContext.js  # المخزن المشترك اللي كل الشاشات تقرأ/تكتب منه
+│   │   ├── mockData.js           # البيانات الوهمية الثابتة (جهات اتصال، محادثات...)
+│   │   └── MockDataContext.js    # المخزن المشترك اللي كل الشاشات تقرأ/تكتب منه
 │   ├── navigation/
-│   │   └── AppNavigator.js     # كل الشاشات مربوطة ببعض هون
+│   │   └── AppNavigator.js       # كل الـ20 شاشة مربوطة ببعض هون
 │   ├── screens/
-│   │   ├── WelcomeScreen.js
-│   │   ├── PhoneNumberScreen.js
-│   │   ├── VerificationScreen.js
-│   │   └── ChatListScreen.js
+│   │   ├── WelcomeScreen.js              (1)
+│   │   ├── PhoneNumberScreen.js          (2)
+│   │   ├── VerificationScreen.js         (3)
+│   │   ├── ChatListScreen.js             (4)
+│   │   ├── GlobalSearchScreen.js         (5)
+│   │   ├── ContactsScreen.js             (6)
+│   │   ├── NewMessageScreen.js           (7)
+│   │   ├── PrivateChatScreen.js          (8)
+│   │   ├── ContactProfileScreen.js       (9)
+│   │   ├── SharedMediaScreen.js          (10)
+│   │   ├── MediaViewerScreen.js          (11)
+│   │   ├── GroupChatScreen.js            (12)
+│   │   ├── GroupInfoScreen.js            (13)
+│   │   ├── SelectMembersScreen.js        (14)
+│   │   ├── GroupDetailsScreen.js         (15)
+│   │   ├── ChannelFeedScreen.js          (16)
+│   │   ├── ChannelInfoScreen.js          (17)
+│   │   ├── NewChannelScreen.js           (18)
+│   │   ├── SettingsScreen.js             (19)
+│   │   └── ChatAppearanceScreen.js       (20)
 │   └── theme/
-│       └── colors.js           # ألوان التطبيق (فاتح/داكن)
+│       └── colors.js             # ألوان التطبيق (فاتح/داكن)
 ```
 
 ## ملاحظة عن استخدام الذكاء الاصطناعي
-هاد المشروع تم بناء هيكله الأساسي بمساعدة أداة ذكاء اصطناعي (Claude).
-تذكّر أن المطلوب منك بالمشروع إنك تحتفظ بأمثلة فعلية من البرومبتات
-اللي استخدمتها أثناء تطويرك، وتشرح بالفيديو وين استخدمتها وشو عدّلت عليها.
+هاد المشروع تم بناء هيكله بمساعدة أداة ذكاء اصطناعي (Claude). راجع ملف
+`AI_PROMPTS.md` فيه البرومبت الفعلي المستخدم والتعديلات اللي صارت على
+ناتجه — هاد لازم تعرضه بالفيديو بجزء "الكود والـAI".

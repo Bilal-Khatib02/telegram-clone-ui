@@ -39,6 +39,25 @@ export function MockDataProvider({ children }) {
 
   const getChannelById = (id) => channels.find((ch) => ch.id === id);
 
+  // بتدور على محادثة موجودة مع جهة الاتصال، وإذا ما لقت بتنشئ وحدة جديدة فاضية
+  // بنستخدمها من شاشة Contacts وNew Message لما تضغط على جهة اتصال
+  // ما عندها محادثة سابقة أصلاً
+  const getOrCreatePrivateChatByContact = (contactId) => {
+    const existing = privateChats.find((c) => c.contactId === contactId);
+    if (existing) return existing.id;
+
+    const newChat = {
+      id: 'chat' + Date.now(),
+      contactId,
+      pinned: false,
+      muted: false,
+      unreadCount: 0,
+      messages: [],
+    };
+    setPrivateChats((prev) => [...prev, newChat]);
+    return newChat.id;
+  };
+
   // --- دوال التعديل ---
   const sendMessageToChat = (chatId, text) => {
     setPrivateChats((prev) =>
@@ -123,6 +142,7 @@ export function MockDataProvider({ children }) {
     getPrivateChatById,
     getGroupById,
     getChannelById,
+    getOrCreatePrivateChatByContact,
     sendMessageToChat,
     sendMessageToGroup,
     createGroup,
