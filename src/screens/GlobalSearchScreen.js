@@ -14,7 +14,8 @@ import Avatar from '../components/Avatar';
 
 // شاشة 5: Global Search
 // بتفلتر البيانات المحلية أثناء الكتابة، وبتقسم النتائج لقسمين:
-// محادثات (مطابقة اسم جهة اتصال/مجموعة/قناة) ورسائل (مطابقة نص الرسالة)
+// محادثات (مطابقة اسم جهة اتصال/مجموعة/قناة) ورسائل (مطابقة نص الرسالة
+// بالمحادثات الخاصة وبرسائل المجموعات مع بعض)
 export default function GlobalSearchScreen({ navigation }) {
   const { privateChats, groups, channels, getContactById } = useMockData();
   const [query, setQuery] = useState('');
@@ -55,7 +56,7 @@ export default function GlobalSearchScreen({ navigation }) {
 
     const chatMatches = [...privateMatches, ...groupMatches, ...channelMatches];
 
-    // رسائل مطابقة بالنص (بس بالمحادثات الخاصة، زي ما طلب وصف المشروع)
+    // رسائل مطابقة بالنص: بالمحادثات الخاصة وبرسائل المجموعات كمان
     const messageMatches = [];
     privateChats.forEach((chat) => {
       const contact = getContactById(chat.contactId);
@@ -67,6 +68,19 @@ export default function GlobalSearchScreen({ navigation }) {
             color: contact.avatarColor,
             text: msg.text,
             key: 'm' + msg.id,
+          });
+        }
+      });
+    });
+    groups.forEach((group) => {
+      group.messages.forEach((msg) => {
+        if (msg.text.toLowerCase().includes(q)) {
+          messageMatches.push({
+            navTarget: { screen: 'GroupChat', params: { groupId: group.id } },
+            name: group.name,
+            color: lightTheme.primary,
+            text: msg.text,
+            key: 'gm' + msg.id,
           });
         }
       });
