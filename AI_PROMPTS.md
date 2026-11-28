@@ -8,31 +8,64 @@
 ## البرومبت المستخدم
 
 > "اعملي مكوّن React Native اسمه MessageBubble قابل لإعادة الاستخدام،
-> ياخد نص الرسالة والوقت وإذا كانت مرسلة مني أو لأ، واختياري اسم المرسل
-> (لحالة المجموعات)، ويبين شكله متل فقاعات تلجرام"
+> ياخد نص الرسالة والوقت وإذا كانت مرسلة مني أو لأ، ويبين شكله متل
+> فقاعات تلجرام"
 
-## الناتج
+## الناتج الأصلي (قبل أي تعديل مني)
 
-تم توليد مكوّن `MessageBubble` (الملف: `src/components/MessageBubble.js`)
-فيه:
-- فقاعة بلون مختلف حسب إذا الرسالة واردة أو صادرة (`fromMe`)
-- زاوية حادة بجهة المرسل (`borderBottomLeftRadius` / `borderBottomRightRadius`)
-- دعم اسم المرسل الاختياري (`senderName`) لحالة المجموعات
+هاد بالضبط الكود اللي طلع من الـ AI أول مرة:
 
-## التعديلات اللي سويتها على الناتج الأصلي
+```jsx
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 
-1. الناتج الأول ما كان فيه دعم لعلامة القراءة (✓✓) — ضفتها يدوياً
-   باستخدام أيقونة `checkmark-done` من `@expo/vector-icons`، بلون مختلف
-   حسب إذا الرسالة مقروءة ولا لأ.
-2. ضفت خاصية `senderColor` عشان لون اسم المرسل يختلف من شخص لشخص
-   بالمجموعات (الناتج الأصلي كان بلون ثابت واحد بس).
-3. عدّلت الـ `textAlign` لكل النصوص جوا الفقاعة ليكون `right` بدل
-   `left` الافتراضي، عشان يناسب المحتوى العربي (RTL).
+export default function MessageBubble({ text, time, fromMe }) {
+  return (
+    <View
+      style={[
+        styles.container,
+        fromMe ? styles.containerOut : styles.containerIn,
+      ]}
+    >
+      <View style={[styles.bubble, fromMe ? styles.bubbleOut : styles.bubbleIn]}>
+        <Text style={styles.text}>{text}</Text>
+        <Text style={styles.time}>{time}</Text>
+      </View>
+    </View>
+  );
+}
 
-## أين يُستخدم بالتطبيق
+const styles = StyleSheet.create({
+  container: { flexDirection: 'row', marginVertical: 3, paddingHorizontal: 10 },
+  containerOut: { justifyContent: 'flex-start' },
+  containerIn: { justifyContent: 'flex-end' },
+  bubble: { maxWidth: '75%', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
+  bubbleOut: { backgroundColor: '#EFFDDE', borderBottomLeftRadius: 2 },
+  bubbleIn: { backgroundColor: '#FFFFFF', borderBottomRightRadius: 2 },
+  text: { fontSize: 15, color: '#000' },
+  time: { fontSize: 10, color: '#8E8E93', alignSelf: 'flex-end', marginTop: 4 },
+});
+```
+
+## التعديلات اللي سويتها على الناتج الأصلي (الكود النهائي بالمشروع)
+
+الناتج الأصلي كان شغال لمحادثة خاصة بس، وما كان فيه دعم للعربي أو
+للمجموعات. سويت 3 تعديلات (نفسها مكتوبة كتعليق بأعلى
+`src/components/MessageBubble.js`):
+
+1. **ضفت علامة القراءة (✓✓):** باستخدام أيقونة `checkmark-done` من
+   `@expo/vector-icons`، بلون مختلف حسب إذا الرسالة مقروءة (`read`) ولا لأ.
+2. **ضفت دعم المجموعات:** خاصيتين جديدتين `senderName` و`senderColor`
+   عشان نفس المكوّن يصير قابل للاستخدام بشاشة Group Chat (اسم المرسل
+   بلون مختلف لكل عضو)، مش بس بالمحادثة الخاصة.
+3. **عدّلت الاتجاه للعربي:** غيّرت كل `textAlign` جوا الفقاعة من
+   الافتراضي (`left`) إلى `right` عشان يناسب المحتوى العربي (RTL).
+
+## أين يُستخدم بالتطبيق فعلياً
 
 - شاشة **Private Chat** (`PrivateChatScreen.js`)
-- شاشة **Group Chat** (رح تُستخدم فيها أيضاً لما نبنيها)
+- شاشة **Group Chat** (`GroupChatScreen.js`) — هون بالذات بنستفيد من
+  تعديل رقم 2 (`senderName` و`senderColor`)
 
-هاد المكوّن هو اللي لازم تفتحه بالفيديو بجزء "الكود والـAI" وتشرح كيف
-بيطلع الواجهة منه، وتعرض هاد البرومبت بالضبط مع الناتج والتعديلات.
+هاد المكوّن هو اللي لازم تفتحه بالفيديو بجزء "الكود والـAI" وتشرح
+الفرق بين الناتج الأصلي وبين النسخة النهائية المستخدمة فعلياً بالتطبيق.

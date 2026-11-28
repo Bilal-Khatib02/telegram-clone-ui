@@ -21,9 +21,11 @@ export default function NewChannelScreen({ navigation }) {
   const handleCreate = () => {
     const finalName = name.trim() || 'قناة بدون اسم';
     const channelId = createChannel(finalName, description.trim());
+    // نفس مبدأ المجموعة: نرجع لقائمة المحادثات الأول وبعدين نفتح القناة
+    // فوقها، عشان زر الرجوع يشتغل صح
     navigation.reset({
-      index: 0,
-      routes: [{ name: 'ChannelFeed', params: { channelId } }],
+      index: 1,
+      routes: [{ name: 'ChatList' }, { name: 'ChannelFeed', params: { channelId } }],
     });
   };
 

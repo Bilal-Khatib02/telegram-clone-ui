@@ -10,8 +10,15 @@ import Avatar from '../components/Avatar';
 // + رابط للوسائط المشتركة لنفس المجموعة
 export default function GroupInfoScreen({ route, navigation }) {
   const { groupId } = route.params;
-  const { getGroupById, getContactById } = useMockData();
+  const { getGroupById, getContactById, user } = useMockData();
   const group = getGroupById(groupId);
+
+  // 'me' مش جهة اتصال عادية (هو المستخدم الحالي)، فبنتعامل معه
+  // بشكل خاص لما نعرض قائمة الأعضاء
+  const getMemberInfo = (id) =>
+    id === 'me'
+      ? { name: user.name, avatarColor: lightTheme.primary }
+      : getContactById(id);
 
   return (
     <View style={styles.container}>
@@ -46,7 +53,7 @@ export default function GroupInfoScreen({ route, navigation }) {
         data={group.memberIds}
         keyExtractor={(id) => id}
         renderItem={({ item }) => {
-          const contact = getContactById(item);
+          const contact = getMemberInfo(item);
           const isAdmin = item === group.adminId;
           return (
             <View style={styles.memberRow}>

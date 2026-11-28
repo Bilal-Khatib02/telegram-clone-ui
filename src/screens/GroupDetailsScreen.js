@@ -26,7 +26,12 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const handleCreate = () => {
     const finalName = name.trim() || 'مجموعة بدون اسم';
     const groupId = createGroup(finalName, memberIds);
-    navigation.reset({ index: 0, routes: [{ name: 'GroupChat', params: { groupId } }] });
+    // منرجع لقائمة المحادثات الأول وبعدين نفتح المجموعة فوقها
+    // هيك زر الرجوع من المجموعة بيرجعك لقائمة المحادثات بدل ما يطلعك من التطبيق
+    navigation.reset({
+      index: 1,
+      routes: [{ name: 'ChatList' }, { name: 'GroupChat', params: { groupId } }],
+    });
   };
 
   return (

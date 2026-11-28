@@ -93,13 +93,13 @@ export default function ChatAppearanceScreen({ navigation }) {
             هيك بيبين شكل الرسالة الواردة
           </Text>
         </View>
-        <View
-          style={[
-            styles.previewBubbleOut,
-            { backgroundColor: themeMode === 'dark' ? accentColor : theme.bubbleOut },
-          ]}
-        >
-          <Text style={{ color: themeMode === 'dark' ? '#fff' : theme.text, fontSize, textAlign: 'right' }}>
+        {/*
+          فقاعة رسالتك دايماً بتاخد اللون المميز المختار (accentColor)
+          بغض النظر عن الوضع فاتح/داكن — هيك التغيير بيبين فوراً
+          مهما كان الوضع الحالي
+        */}
+        <View style={[styles.previewBubbleOut, { backgroundColor: accentColor }]}>
+          <Text style={{ color: '#fff', fontSize, textAlign: 'right' }}>
             وهيك رسالتك انت
           </Text>
         </View>

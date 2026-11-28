@@ -106,16 +106,42 @@ export function MockDataProvider({ children }) {
   // تنشئ مجموعة جديدة وترجع الـ id متاعها
   // (الشاشة اللي بتنادي هاي الدالة بتستخدم الـ id عشان تنتقل لشاشة المجموعة مباشرة)
   const createGroup = (name, memberIds) => {
+    // منضيف 'me' (المستخدم الحالي) لقائمة الأعضاء تلقائياً، لأنه هو
+    // اللي عمل المجموعة ولازم يكون عضو فيها (وهو المشرف الافتراضي)
+    const allMembers = memberIds.includes('me') ? memberIds : ['me', ...memberIds];
     const newGroup = {
       id: 'g' + Date.now(),
       name,
       description: '',
-      memberIds,
+      memberIds: allMembers,
       adminId: 'me',
       messages: [],
     };
     setGroups((prev) => [...prev, newGroup]);
     return newGroup.id;
+  };
+
+  // تبديل الإعجاب (❤️) على منشور بقناة معينة — بيزيد أو بينقص عدد
+  // الإعجابات محلياً حسب حالة المستخدم الحالية
+  const toggleLikePost = (channelId, postId) => {
+    setChannels((prev) =>
+      prev.map((ch) =>
+        ch.id !== channelId
+          ? ch
+          : {
+              ...ch,
+              posts: ch.posts.map((p) =>
+                p.id !== postId
+                  ? p
+                  : {
+                      ...p,
+                      likedByMe: !p.likedByMe,
+                      likes: p.likedByMe ? p.likes - 1 : p.likes + 1,
+                    }
+              ),
+            }
+      )
+    );
   };
 
   const createChannel = (name, description) => {
@@ -147,6 +173,7 @@ export function MockDataProvider({ children }) {
     sendMessageToGroup,
     createGroup,
     createChannel,
+    toggleLikePost,
     // المظهر
     themeMode,
     setThemeMode,

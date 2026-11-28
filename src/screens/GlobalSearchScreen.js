@@ -14,32 +14,66 @@ import Avatar from '../components/Avatar';
 
 // شاشة 5: Global Search
 // بتفلتر البيانات المحلية أثناء الكتابة، وبتقسم النتائج لقسمين:
-// محادثات (مطابقة اسم جهة الاتصال) ورسائل (مطابقة نص الرسالة)
+// محادثات (مطابقة اسم جهة اتصال/مجموعة/قناة) ورسائل (مطابقة نص الرسالة)
 export default function GlobalSearchScreen({ navigation }) {
-  const { privateChats, getContactById } = useMockData();
+  const { privateChats, groups, channels, getContactById } = useMockData();
   const [query, setQuery] = useState('');
 
   const { chatMatches, messageMatches } = useMemo(() => {
     if (!query.trim()) return { chatMatches: [], messageMatches: [] };
     const q = query.trim().toLowerCase();
 
-    const chatMatches = privateChats.filter((chat) => {
-      const contact = getContactById(chat.contactId);
-      return contact?.name.toLowerCase().includes(q);
-    });
+    // محادثات خاصة مطابقة بالاسم
+    const privateMatches = privateChats
+      .filter((chat) => getContactById(chat.contactId)?.name.toLowerCase().includes(q))
+      .map((chat) => ({
+        navTarget: { screen: 'PrivateChat', params: { chatId: chat.id } },
+        name: getContactById(chat.contactId).name,
+        color: getContactById(chat.contactId).avatarColor,
+        key: 'pc' + chat.id,
+      }));
 
+    // مجموعات مطابقة بالاسم
+    const groupMatches = groups
+      .filter((g) => g.name.toLowerCase().includes(q))
+      .map((g) => ({
+        navTarget: { screen: 'GroupChat', params: { groupId: g.id } },
+        name: g.name,
+        color: lightTheme.primary,
+        key: 'g' + g.id,
+      }));
+
+    // قنوات مطابقة بالاسم
+    const channelMatches = channels
+      .filter((ch) => ch.name.toLowerCase().includes(q))
+      .map((ch) => ({
+        navTarget: { screen: 'ChannelFeed', params: { channelId: ch.id } },
+        name: ch.name,
+        color: lightTheme.primary,
+        key: 'ch' + ch.id,
+      }));
+
+    const chatMatches = [...privateMatches, ...groupMatches, ...channelMatches];
+
+    // رسائل مطابقة بالنص (بس بالمحادثات الخاصة، زي ما طلب وصف المشروع)
     const messageMatches = [];
     privateChats.forEach((chat) => {
       const contact = getContactById(chat.contactId);
       chat.messages.forEach((msg) => {
         if (msg.text.toLowerCase().includes(q)) {
-          messageMatches.push({ chatId: chat.id, contact, message: msg });
+          messageMatches.push({
+            navTarget: { screen: 'PrivateChat', params: { chatId: chat.id } },
+            name: contact.name,
+            color: contact.avatarColor,
+            text: msg.text,
+            key: 'm' + msg.id,
+          });
         }
       });
     });
 
     return { chatMatches, messageMatches };
-  }, [query, privateChats]);
+  }, [query, privateChats, groups, channels]);
 
   return (
     <View style={styles.container}>
@@ -58,51 +92,35 @@ export default function GlobalSearchScreen({ navigation }) {
       </View>
 
       {query.trim() === '' ? (
-        <Text style={styles.hint}>اكتب اسم جهة اتصال أو جزء من رسالة للبحث</Text>
+        <Text style={styles.hint}>اكتب اسم جهة اتصال/مجموعة/قناة أو جزء من رسالة للبحث</Text>
       ) : (
         <FlatList
           data={[
             { type: 'header', title: 'محادثات', key: 'h1' },
-            ...chatMatches.map((c) => ({ type: 'chat', data: c, key: 'c' + c.id })),
+            ...chatMatches.map((c) => ({ type: 'chat', data: c, key: c.key })),
             { type: 'header', title: 'رسائل', key: 'h2' },
-            ...messageMatches.map((m) => ({
-              type: 'message',
-              data: m,
-              key: 'm' + m.message.id,
-            })),
+            ...messageMatches.map((m) => ({ type: 'message', data: m, key: m.key })),
           ]}
           keyExtractor={(item) => item.key}
           renderItem={({ item }) => {
             if (item.type === 'header') {
               return <Text style={styles.sectionHeader}>{item.title}</Text>;
             }
-            if (item.type === 'chat') {
-              const contact = getContactById(item.data.contactId);
-              return (
-                <TouchableOpacity
-                  style={styles.row}
-                  onPress={() =>
-                    navigation.replace('PrivateChat', { chatId: item.data.id })
-                  }
-                >
-                  <Avatar name={contact.name} color={contact.avatarColor} size={36} />
-                  <Text style={styles.rowText}>{contact.name}</Text>
-                </TouchableOpacity>
-              );
-            }
+
+            const { navTarget, name, color } = item.data;
             return (
               <TouchableOpacity
                 style={styles.row}
-                onPress={() =>
-                  navigation.replace('PrivateChat', { chatId: item.data.chatId })
-                }
+                onPress={() => navigation.replace(navTarget.screen, navTarget.params)}
               >
-                <Avatar name={item.data.contact.name} color={item.data.contact.avatarColor} size={36} />
+                <Avatar name={name} color={color} size={36} />
                 <View>
-                  <Text style={styles.rowText}>{item.data.contact.name}</Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
-                    {item.data.message.text}
-                  </Text>
+                  <Text style={styles.rowText}>{name}</Text>
+                  {item.type === 'message' && (
+                    <Text style={styles.rowSub} numberOfLines={1}>
+                      {item.data.text}
+                    </Text>
+                  )}
                 </View>
               </TouchableOpacity>
             );

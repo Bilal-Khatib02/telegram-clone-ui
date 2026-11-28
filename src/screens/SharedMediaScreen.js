@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   FlatList,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
@@ -25,7 +26,7 @@ export default function SharedMediaScreen({ route, navigation }) {
         <FlatList
           data={sharedMediaSample.media}
           numColumns={3}
-          keyExtractor={(item) => 'media-' + item}
+          keyExtractor={(item, index) => 'media-' + index}
           renderItem={({ item, index }) => (
             <TouchableOpacity
               style={styles.mediaThumb}
@@ -36,7 +37,9 @@ export default function SharedMediaScreen({ route, navigation }) {
                   contactName: title,
                 })
               }
-            />
+            >
+              <Image source={item} style={styles.mediaThumbImage} />
+            </TouchableOpacity>
           )}
         />
       );
@@ -128,6 +131,7 @@ const styles = StyleSheet.create({
     margin: 1.5,
     backgroundColor: '#C9C9C9',
   },
+  mediaThumbImage: { width: '100%', height: '100%' },
   fileRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',

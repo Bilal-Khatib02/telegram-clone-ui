@@ -86,6 +86,8 @@ export const initialChannels = [
         text: 'إطلاق نسخة جديدة من React Native اليوم 🚀',
         time: '08:00',
         views: 320,
+        likes: 12,
+        likedByMe: false,
       },
       {
         id: 'p2',
@@ -93,6 +95,8 @@ export const initialChannels = [
         caption: 'صورة توضيحية للتحديث الجديد',
         time: 'أمس',
         views: 980,
+        likes: 34,
+        likedByMe: false,
       },
     ],
   },
@@ -105,8 +109,21 @@ export const currentUser = {
   phone: '+970 59 123 4567',
 };
 
+// صور محلية وهمية (مولّدة بشكل بسيط) بدل المربعات الرمادية الفاضية
+// require() لازم ياخد مسار نصي ثابت، لهيك منكتبهم وحدة وحدة
+export const sampleImages = [
+  require('../../assets/images/sample1.png'),
+  require('../../assets/images/sample2.png'),
+  require('../../assets/images/sample3.png'),
+  require('../../assets/images/sample4.png'),
+  require('../../assets/images/sample5.png'),
+  require('../../assets/images/sample6.png'),
+];
+
+export const channelPostImage = require('../../assets/images/channel_post.png');
+
 export const sharedMediaSample = {
-  media: [1, 2, 3, 4, 5, 6],
+  media: sampleImages,
   files: [
     { id: 'f1', name: 'تقرير_المشروع.pdf', size: '1.2 MB' },
     { id: 'f2', name: 'عرض_تقديمي.pptx', size: '3.4 MB' },

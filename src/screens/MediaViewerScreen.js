@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 // شاشة 11: Media Viewer
@@ -26,7 +26,7 @@ export default function MediaViewerScreen({ route, navigation }) {
 
       <View style={styles.imageArea}>
         <TouchableOpacity style={styles.navZone} onPress={goPrev} disabled={index === 0} />
-        <View style={styles.image} />
+        <Image source={images[index]} style={styles.image} resizeMode="contain" />
         <TouchableOpacity
           style={styles.navZone}
           onPress={goNext}

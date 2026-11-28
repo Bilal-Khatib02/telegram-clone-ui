@@ -1,15 +1,16 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, StyleSheet, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
 import { useMockData } from '../data/MockDataContext';
+import { channelPostImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
 
 // شاشة 16: Channel Feed
 // اسم القناة وعدد المشتركين + منشورات (نص أو صورة) مع الوقت وعدد المشاهدات وزر تفاعل
 export default function ChannelFeedScreen({ route, navigation }) {
   const { channelId } = route.params;
-  const { getChannelById } = useMockData();
+  const { getChannelById, toggleLikePost } = useMockData();
   const channel = getChannelById(channelId);
 
   return (
@@ -37,15 +38,30 @@ export default function ChannelFeedScreen({ route, navigation }) {
         contentContainerStyle={{ padding: 12 }}
         renderItem={({ item }) => (
           <View style={styles.postCard}>
-            {item.type === 'image' && <View style={styles.postImage} />}
+            {item.type === 'image' && (
+              <Image source={channelPostImage} style={styles.postImage} resizeMode="cover" />
+            )}
             {item.type === 'text' && <Text style={styles.postText}>{item.text}</Text>}
             {item.caption && <Text style={styles.postCaption}>{item.caption}</Text>}
 
             <View style={styles.postMeta}>
               <View style={styles.reactionRow}>
-                <Ionicons name="heart-outline" size={16} color={lightTheme.textSecondary} />
-                <Text style={styles.metaText}>{item.views}</Text>
-                <Ionicons name="eye-outline" size={16} color={lightTheme.textSecondary} style={{ marginRight: 10 }} />
+                {/* زر التفاعل شغال فعلياً: بيزيد/بينقص العداد وبيغيّر لون القلب */}
+                <TouchableOpacity
+                  style={styles.likeButton}
+                  onPress={() => toggleLikePost(channel.id, item.id)}
+                >
+                  <Ionicons
+                    name={item.likedByMe ? 'heart' : 'heart-outline'}
+                    size={16}
+                    color={item.likedByMe ? '#E24B4A' : lightTheme.textSecondary}
+                  />
+                  <Text style={styles.metaText}>{item.likes}</Text>
+                </TouchableOpacity>
+                <View style={styles.likeButton}>
+                  <Ionicons name="eye-outline" size={16} color={lightTheme.textSecondary} />
+                  <Text style={styles.metaText}>{item.views}</Text>
+                </View>
               </View>
               <Text style={styles.metaText}>{item.time}</Text>
             </View>
@@ -85,6 +101,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
   },
-  reactionRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
+  reactionRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  likeButton: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
   metaText: { fontSize: 11, color: lightTheme.textSecondary },
 });
