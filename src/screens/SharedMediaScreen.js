@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  FlatList,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { lightTheme } from '../theme/colors';
+import { sharedMediaSample } from '../data/mockData';
+
+const TABS = ['media', 'files', 'links'];
+const TAB_LABELS = { media: 'الوسائط', files: 'الملفات', links: 'الروابط' };
+
+// شاشة 10: Shared Media
+// ثلاث تبويبات: Media (شبكة صور)، Files (قائمة ملفات)، Links (معاينات روابط)
+export default function SharedMediaScreen({ route, navigation }) {
+  const { title } = route.params;
+  const [activeTab, setActiveTab] = useState('media');
+
+  const renderContent = () => {
+    if (activeTab === 'media') {
+      return (
+        <FlatList
+          data={sharedMediaSample.media}
+          numColumns={3}
+          keyExtractor={(item) => 'media-' + item}
+          renderItem={({ item, index }) => (
+            <TouchableOpacity
+              style={styles.mediaThumb}
+              onPress={() =>
+                navigation.navigate('MediaViewer', {
+                  images: sharedMediaSample.media,
+                  startIndex: index,
+                  contactName: title,
+                })
+              }
+            />
+          )}
+        />
+      );
+    }
+
+    if (activeTab === 'files') {
+      return (
+        <FlatList
+          data={sharedMediaSample.files}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.fileRow}>
+              <Ionicons name="document-text-outline" size={24} color={lightTheme.primary} />
+              <View style={{ marginRight: 10 }}>
+                <Text style={styles.fileName}>{item.name}</Text>
+                <Text style={styles.fileSize}>{item.size}</Text>
+              </View>
+            </View>
+          )}
+        />
+      );
+    }
+
+    return (
+      <FlatList
+        data={sharedMediaSample.links}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.fileRow}>
+            <Ionicons name="link-outline" size={24} color={lightTheme.primary} />
+            <View style={{ marginRight: 10 }}>
+              <Text style={styles.fileName}>{item.title}</Text>
+              <Text style={styles.fileSize}>{item.url}</Text>
+            </View>
+          </View>
+        )}
+      />
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="chevron-forward" size={24} color={lightTheme.text} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{title}</Text>
+        <View style={{ width: 24 }} />
+      </View>
+
+      <View style={styles.tabs}>
+        {TABS.map((tab) => (
+          <TouchableOpacity
+            key={tab}
+            style={[styles.tab, activeTab === tab && styles.tabActive]}
+            onPress={() => setActiveTab(tab)}
+          >
+            <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+              {TAB_LABELS[tab]}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {renderContent()}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: lightTheme.background },
+  header: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 50,
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+  },
+  headerTitle: { fontSize: 16, fontWeight: '600', color: lightTheme.text },
+  tabs: { flexDirection: 'row-reverse', borderBottomWidth: 1, borderBottomColor: lightTheme.border },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
+  tabActive: { borderBottomWidth: 2, borderBottomColor: lightTheme.primary },
+  tabText: { fontSize: 13, color: lightTheme.textSecondary },
+  tabTextActive: { color: lightTheme.primary, fontWeight: '600' },
+  mediaThumb: {
+    flex: 1 / 3,
+    aspectRatio: 1,
+    margin: 1.5,
+    backgroundColor: '#C9C9C9',
+  },
+  fileRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: lightTheme.border,
+  },
+  fileName: { fontSize: 14, color: lightTheme.text, textAlign: 'right' },
+  fileSize: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
+});

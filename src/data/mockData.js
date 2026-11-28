@@ -1,0 +1,118 @@
+// بيانات وهمية ثابتة (Seed Data) — جهات اتصال ومحادثات افتراضية
+// نستخدمها كنقطة بداية، وبعدين الـ Context بياخدها ويحطها بالـ state
+// عشان نقدر نعدّل عليها (نرسل رسالة، ننشئ مجموعة...) وهي تضل تتحدث بكل الشاشات.
+
+export const initialContacts = [
+  { id: 'c1', name: 'أحمد خالد', username: '@ahmad_k', status: 'متصل الآن', avatarColor: '#E85C9E' },
+  { id: 'c2', name: 'سارة يوسف', username: '@sara_y', status: 'آخر ظهور قبل 5 دقائق', avatarColor: '#3DB86F' },
+  { id: 'c3', name: 'محمد عودة', username: '@m_odeh', status: 'آخر ظهور أمس', avatarColor: '#F2A93B' },
+  { id: 'c4', name: 'لين حمدان', username: '@lin_h', status: 'متصل الآن', avatarColor: '#9D6FE0' },
+  { id: 'c5', name: 'يزن عبد الله', username: '@yazan_a', status: 'آخر ظهور قبل ساعة', avatarColor: '#2AABEE' },
+  { id: 'c6', name: 'رنا سلامة', username: '@rana_s', status: 'آخر ظهور قبل يومين', avatarColor: '#E85C9E' },
+];
+
+// محادثات خاصة: كل محادثة مرتبطة بجهة اتصال عن طريق contactId
+export const initialPrivateChats = [
+  {
+    id: 'chat1',
+    contactId: 'c1',
+    pinned: true,
+    muted: false,
+    unreadCount: 2,
+    messages: [
+      { id: 'm1', text: 'أهلا، كيفك؟', fromMe: false, time: '09:10' },
+      { id: 'm2', text: 'تمام الحمد لله، وانت؟', fromMe: true, time: '09:12', read: true },
+      { id: 'm3', text: 'منيح، شو أخبار المشروع؟', fromMe: false, time: '09:13' },
+    ],
+  },
+  {
+    id: 'chat2',
+    contactId: 'c2',
+    pinned: false,
+    muted: true,
+    unreadCount: 0,
+    messages: [
+      { id: 'm1', text: 'بعتلك الملف ع الإيميل', fromMe: false, time: 'أمس' },
+      { id: 'm2', text: 'وصلني شكراً', fromMe: true, time: 'أمس', read: true },
+    ],
+  },
+  {
+    id: 'chat3',
+    contactId: 'c3',
+    pinned: false,
+    muted: false,
+    unreadCount: 5,
+    messages: [
+      { id: 'm1', text: 'وين وصلت بالتسليم؟', fromMe: false, time: '11:20' },
+    ],
+  },
+  {
+    id: 'chat4',
+    contactId: 'c4',
+    pinned: false,
+    muted: false,
+    unreadCount: 0,
+    messages: [
+      { id: 'm1', text: 'شكراً كتير ❤️', fromMe: false, time: 'الأحد' },
+    ],
+  },
+];
+
+export const initialGroups = [
+  {
+    id: 'g1',
+    name: 'شباب الكورس',
+    description: 'مجموعة لمتابعة المشروع والواجبات',
+    memberIds: ['c1', 'c2', 'c3', 'c4'],
+    adminId: 'c1',
+    messages: [
+      { id: 'gm1', text: 'السلام عليكم', fromMe: false, senderId: 'c1', time: '10:00' },
+      { id: 'gm2', text: 'وعليكم السلام', fromMe: false, senderId: 'c2', time: '10:01' },
+    ],
+  },
+];
+
+export const initialChannels = [
+  {
+    id: 'ch1',
+    name: 'أخبار التقنية',
+    description: 'آخر أخبار التكنولوجيا والبرمجة',
+    publicLink: 't.me/tech_news_demo',
+    subscribers: 1540,
+    posts: [
+      {
+        id: 'p1',
+        type: 'text',
+        text: 'إطلاق نسخة جديدة من React Native اليوم 🚀',
+        time: '08:00',
+        views: 320,
+      },
+      {
+        id: 'p2',
+        type: 'image',
+        caption: 'صورة توضيحية للتحديث الجديد',
+        time: 'أمس',
+        views: 980,
+      },
+    ],
+  },
+];
+
+export const currentUser = {
+  id: 'me',
+  name: 'إبراهيم سايمة',
+  username: '@ibrahim_s',
+  phone: '+970 59 123 4567',
+};
+
+export const sharedMediaSample = {
+  media: [1, 2, 3, 4, 5, 6],
+  files: [
+    { id: 'f1', name: 'تقرير_المشروع.pdf', size: '1.2 MB' },
+    { id: 'f2', name: 'عرض_تقديمي.pptx', size: '3.4 MB' },
+  ],
+  links: [
+    { id: 'l1', title: 'React Native Docs', url: 'reactnative.dev' },
+    { id: 'l2', title: 'Expo Docs', url: 'docs.expo.dev' },
+  ],
+};
