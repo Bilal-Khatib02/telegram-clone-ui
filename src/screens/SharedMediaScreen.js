@@ -8,7 +8,7 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 
 const TABS = ['media', 'files', 'links'];
@@ -21,6 +21,8 @@ const TAB_LABELS = { media: 'الوسائط', files: 'الملفات', links: '�
 // منها الشاشة (chat.media أو group.media)، مش نفس الصور الموحّدة لكل
 // محادثة — هيك كل محادثة أو مجموعة إلها صورها الخاصة فعلاً
 export default function SharedMediaScreen({ route, navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { title, chatId, groupId } = route.params;
   const { getPrivateChatById, getGroupById } = useMockData();
   const [activeTab, setActiveTab] = useState('media');
@@ -67,7 +69,7 @@ export default function SharedMediaScreen({ route, navigation }) {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.fileRow}>
-              <Ionicons name="document-text-outline" size={24} color={lightTheme.primary} />
+              <Ionicons name="document-text-outline" size={24} color={theme.primary} />
               <View style={{ marginRight: 10 }}>
                 <Text style={styles.fileName}>{item.name}</Text>
                 <Text style={styles.fileSize}>{item.size}</Text>
@@ -86,7 +88,7 @@ export default function SharedMediaScreen({ route, navigation }) {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.fileRow}>
-            <Ionicons name="link-outline" size={24} color={lightTheme.primary} />
+            <Ionicons name="link-outline" size={24} color={theme.primary} />
             <View style={{ marginRight: 10 }}>
               <Text style={styles.fileName}>{item.title}</Text>
               <Text style={styles.fileSize}>{item.url}</Text>
@@ -101,7 +103,7 @@ export default function SharedMediaScreen({ route, navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward" size={24} color={lightTheme.text} />
+          <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{title}</Text>
         <View style={{ width: 24 }} />
@@ -126,8 +128,8 @@ export default function SharedMediaScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -136,17 +138,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 10,
   },
-  headerTitle: { fontSize: 16, fontWeight: '600', color: lightTheme.text },
-  tabs: { flexDirection: 'row-reverse', borderBottomWidth: 1, borderBottomColor: lightTheme.border },
+  headerTitle: { fontSize: Math.max(10, 16 + fontSize - 16), fontWeight: '600', color: theme.text },
+  tabs: { flexDirection: 'row-reverse', borderBottomWidth: 1, borderBottomColor: theme.border },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 12 },
-  tabActive: { borderBottomWidth: 2, borderBottomColor: lightTheme.primary },
-  tabText: { fontSize: 13, color: lightTheme.textSecondary },
-  tabTextActive: { color: lightTheme.primary, fontWeight: '600' },
+  tabActive: { borderBottomWidth: 2, borderBottomColor: theme.primary },
+  tabText: { fontSize: Math.max(10, 13 + fontSize - 16), color: theme.textSecondary },
+  tabTextActive: { color: theme.primary, fontWeight: '600' },
   mediaThumb: {
     flex: 1 / 3,
     aspectRatio: 1,
     margin: 1.5,
-    backgroundColor: '#C9C9C9',
+    backgroundColor: theme.placeholder,
   },
   mediaThumbImage: { width: '100%', height: '100%' },
   fileRow: {
@@ -154,11 +156,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  fileName: { fontSize: 14, color: lightTheme.text, textAlign: 'right' },
-  fileSize: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
-  emptyText: { textAlign: 'center', color: lightTheme.textSecondary, marginTop: 30, fontSize: 13 },
+  fileName: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.text, textAlign: 'right' },
+  fileSize: { fontSize: 11, color: theme.textSecondary, textAlign: 'right' },
+  emptyText: { textAlign: 'center', color: theme.textSecondary, marginTop: 30, fontSize: Math.max(10, 13 + fontSize - 16) },
 });
 
 

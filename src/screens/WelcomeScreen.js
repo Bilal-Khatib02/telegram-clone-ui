@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 
 // شاشة 1: Welcome
 // شعار بسيط + نص تعريفي + زر "ابدأ المراسلة" يوديك على شاشة إدخال الرقم
 export default function WelcomeScreen({ navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   return (
     <View style={styles.container}>
       <View style={styles.logoCircle}>
@@ -28,10 +30,10 @@ export default function WelcomeScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme, fontSize) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: lightTheme.background,
+    backgroundColor: theme.background,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -40,26 +42,26 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 32,
   },
   title: {
-    fontSize: 26,
+    fontSize: Math.max(10, 26 + fontSize - 16),
     fontWeight: '700',
-    color: lightTheme.text,
+    color: theme.text,
     marginBottom: 12,
   },
   subtitle: {
-    fontSize: 14,
-    color: lightTheme.textSecondary,
+    fontSize: Math.max(10, 14 + fontSize - 16),
+    color: theme.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: Math.max(14, 22 + fontSize - 16),
     marginBottom: 48,
   },
   button: {
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     paddingVertical: 14,
     paddingHorizontal: 48,
     borderRadius: 28,
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: Math.max(10, 16 + fontSize - 16),
     fontWeight: '600',
   },
 });

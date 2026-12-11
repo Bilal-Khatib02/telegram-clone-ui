@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, FlatList, StyleSheet, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import { groupAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
@@ -10,6 +10,8 @@ import Avatar from '../components/Avatar';
 // صورة المجموعة، اسمها، وصفها، عدد الأعضاء، قائمتهم + تمييز المشرف
 // + رابط للوسائط المشتركة الخاصة بنفس المجموعة + مفتاح الإشعارات
 export default function GroupInfoScreen({ route, navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { groupId } = route.params;
   const { getGroupById, getContactById, user, toggleGroupMute } = useMockData();
   const group = getGroupById(groupId);
@@ -18,19 +20,19 @@ export default function GroupInfoScreen({ route, navigation }) {
   // بشكل خاص لما نعرض قائمة الأعضاء
   const getMemberInfo = (id) =>
     id === 'me'
-      ? { name: user.name, avatarColor: lightTheme.primary, avatarImage: user.avatarImage }
+      ? { name: user.name, avatarColor: theme.primary, avatarImage: user.avatarImage }
       : getContactById(id);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward" size={24} color={lightTheme.text} />
+          <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.profileSection}>
-        <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} size={90} />
+        <Avatar name={group.name} color={theme.primary} image={groupAvatarImage} size={90} />
         <Text style={styles.name}>{group.name}</Text>
         <Text style={styles.desc}>
           {group.description || 'لا يوجد وصف لهاي المجموعة'}
@@ -42,7 +44,7 @@ export default function GroupInfoScreen({ route, navigation }) {
           مش سويتش محلي بينسى حاله لما ترجع عالشاشة */}
       <View style={styles.notifRow}>
         <Text style={styles.notifLabel}>الإشعارات</Text>
-        <Switch value={!group.muted} onValueChange={() => toggleGroupMute(group.id)} />
+        <Switch trackColor={{ true: theme.primary, false: theme.border }} value={!group.muted} onValueChange={() => toggleGroupMute(group.id)} />
       </View>
 
       <TouchableOpacity
@@ -51,7 +53,7 @@ export default function GroupInfoScreen({ route, navigation }) {
           navigation.navigate('SharedMedia', { groupId: group.id, title: group.name })
         }
       >
-        <Ionicons name="images-outline" size={20} color={lightTheme.primary} />
+        <Ionicons name="images-outline" size={20} color={theme.primary} />
         <Text style={styles.actionText}>الوسائط المشتركة</Text>
       </TouchableOpacity>
 
@@ -76,13 +78,13 @@ export default function GroupInfoScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: { paddingTop: 50, paddingHorizontal: 16, paddingBottom: 8 },
   profileSection: { alignItems: 'center', paddingVertical: 10 },
-  name: { fontSize: 19, fontWeight: '700', color: lightTheme.text, marginTop: 12 },
-  desc: { fontSize: 12, color: lightTheme.textSecondary, marginTop: 4, textAlign: 'center', paddingHorizontal: 30 },
-  memberCount: { fontSize: 12, color: lightTheme.textSecondary, marginTop: 6 },
+  name: { fontSize: Math.max(10, 19 + fontSize - 16), fontWeight: '700', color: theme.text, marginTop: 12 },
+  desc: { fontSize: Math.max(10, 12 + fontSize - 16), color: theme.textSecondary, marginTop: 4, textAlign: 'center', paddingHorizontal: 30 },
+  memberCount: { fontSize: Math.max(10, 12 + fontSize - 16), color: theme.textSecondary, marginTop: 6 },
   notifRow: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -91,9 +93,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     marginTop: 14,
     borderTopWidth: 1,
-    borderColor: lightTheme.border,
+    borderColor: theme.border,
   },
-  notifLabel: { fontSize: 14, color: lightTheme.textSecondary },
+  notifLabel: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.textSecondary },
   actionRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -102,13 +104,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: lightTheme.border,
+    borderColor: theme.border,
     marginTop: 10,
   },
-  actionText: { fontSize: 14, color: lightTheme.primary, fontWeight: '600' },
+  actionText: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.primary, fontWeight: '600' },
   sectionLabel: {
-    fontSize: 12,
-    color: lightTheme.textSecondary,
+    fontSize: Math.max(10, 12 + fontSize - 16),
+    color: theme.textSecondary,
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 6,
@@ -121,6 +123,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  memberName: { fontSize: 14, color: lightTheme.text, flex: 1, textAlign: 'right' },
-  adminTag: { fontSize: 11, color: lightTheme.primary, fontWeight: '600' },
+  memberName: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.text, flex: 1, textAlign: 'right' },
+  adminTag: { fontSize: 11, color: theme.primary, fontWeight: '600' },
 });

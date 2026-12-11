@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 
 // مكوّن Avatar قابل لإعادة الاستخدام
 // بنستخدمه بكل مكان بدنا نعرض فيه صورة جهة اتصال أو مجموعة أو قناة
@@ -10,6 +10,7 @@ import { lightTheme } from '../theme/colors';
 // الحقيقية جوا دائرة. إذا ما انمرر، بيرجع لنفس السلوك القديم: دائرة
 // ملوّنة فيها أول حرف من الاسم (fallback متل تلجرام الحقيقي بالضبط).
 export default function Avatar({ name, color, size = 48, image }) {
+  const { theme } = useAppearance();
   const initial = name?.charAt(0) || '؟';
   const circleStyle = {
     width: size,
@@ -26,7 +27,7 @@ export default function Avatar({ name, color, size = 48, image }) {
       style={[
         styles.avatar,
         styles.initialsAvatar,
-        { backgroundColor: color || lightTheme.primary },
+        { backgroundColor: color || theme.primary },
         circleStyle,
       ]}
     >

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, SectionList, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 
@@ -9,6 +9,8 @@ import Avatar from '../components/Avatar';
 // قائمة جهات الاتصال مرتبة أبجدياً (بأحرف عربية)، والضغط على أي وحدة
 // يفتح محادثة خاصة معها (أو ينشئ وحدة جديدة إذا ما كانت موجودة أصلاً)
 export default function ContactsScreen({ navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { contacts, getOrCreatePrivateChatByContact } = useMockData();
 
   const sections = useMemo(() => {
@@ -33,7 +35,7 @@ export default function ContactsScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward" size={24} color={lightTheme.text} />
+          <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>جهات الاتصال</Text>
         <View style={{ width: 24 }} />
@@ -59,8 +61,8 @@ export default function ContactsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -69,14 +71,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: lightTheme.text },
+  headerTitle: { fontSize: Math.max(10, 17 + fontSize - 16), fontWeight: '700', color: theme.text },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: Math.max(10, 13 + fontSize - 16),
     fontWeight: '700',
-    color: lightTheme.primary,
-    backgroundColor: '#F7F7F7',
+    color: theme.primary,
+    backgroundColor: theme.surface,
     paddingHorizontal: 16,
     paddingVertical: 4,
     textAlign: 'right',
@@ -88,6 +90,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
-  rowName: { fontSize: 15, color: lightTheme.text, textAlign: 'right' },
-  rowStatus: { fontSize: 12, color: lightTheme.textSecondary, textAlign: 'right' },
+  rowName: { fontSize: Math.max(10, 15 + fontSize - 16), color: theme.text, textAlign: 'right' },
+  rowStatus: { fontSize: Math.max(10, 12 + fontSize - 16), color: theme.textSecondary, textAlign: 'right' },
 });

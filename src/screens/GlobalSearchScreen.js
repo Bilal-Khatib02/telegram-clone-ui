@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import { groupAvatarImage, channelAvatarImage } from '../data/mockData';
 import Avatar from '../components/Avatar';
@@ -18,6 +18,8 @@ import Avatar from '../components/Avatar';
 // محادثات (مطابقة اسم جهة اتصال/مجموعة/قناة) ورسائل (مطابقة نص الرسالة
 // بالمحادثات الخاصة وبرسائل المجموعات مع بعض)
 export default function GlobalSearchScreen({ navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { privateChats, groups, channels, getContactById } = useMockData();
   const [query, setQuery] = useState('');
 
@@ -42,7 +44,7 @@ export default function GlobalSearchScreen({ navigation }) {
       .map((g) => ({
         navTarget: { screen: 'GroupChat', params: { groupId: g.id } },
         name: g.name,
-        color: lightTheme.primary,
+        color: theme.primary,
         image: groupAvatarImage,
         key: 'g' + g.id,
       }));
@@ -53,7 +55,7 @@ export default function GlobalSearchScreen({ navigation }) {
       .map((ch) => ({
         navTarget: { screen: 'ChannelFeed', params: { channelId: ch.id } },
         name: ch.name,
-        color: lightTheme.primary,
+        color: theme.primary,
         image: channelAvatarImage,
         key: 'ch' + ch.id,
       }));
@@ -83,7 +85,7 @@ export default function GlobalSearchScreen({ navigation }) {
           messageMatches.push({
             navTarget: { screen: 'GroupChat', params: { groupId: group.id } },
             name: group.name,
-            color: lightTheme.primary,
+            color: theme.primary,
             image: groupAvatarImage,
             text: msg.text,
             key: ["group", group.id, msg.id].join(":"),
@@ -98,9 +100,10 @@ export default function GlobalSearchScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
-        <Ionicons name="search" size={16} color={lightTheme.textSecondary} />
+        <Ionicons name="search" size={16} color={theme.textSecondary} />
         <TextInput
           style={styles.input}
+          placeholderTextColor={theme.textSecondary}
           placeholder="بحث..."
           value={query}
           onChangeText={setQuery}
@@ -151,8 +154,8 @@ export default function GlobalSearchScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   searchBar: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -161,14 +164,14 @@ const styles = StyleSheet.create({
     paddingTop: 54,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  input: { flex: 1, fontSize: 14, textAlign: 'right', color: lightTheme.text },
-  cancelText: { color: lightTheme.primary, fontSize: 14 },
-  hint: { textAlign: 'center', color: lightTheme.textSecondary, marginTop: 30, fontSize: 13 },
+  input: { flex: 1, fontSize: Math.max(10, 14 + fontSize - 16), textAlign: 'right', color: theme.text },
+  cancelText: { color: theme.primary, fontSize: Math.max(10, 14 + fontSize - 16) },
+  hint: { textAlign: 'center', color: theme.textSecondary, marginTop: 30, fontSize: Math.max(10, 13 + fontSize - 16) },
   sectionHeader: {
-    fontSize: 12,
-    color: lightTheme.primary,
+    fontSize: Math.max(10, 12 + fontSize - 16),
+    color: theme.primary,
     fontWeight: '700',
     paddingHorizontal: 14,
     paddingTop: 14,
@@ -182,6 +185,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  rowText: { fontSize: 14, color: lightTheme.text, textAlign: 'right' },
-  rowSub: { fontSize: 12, color: lightTheme.textSecondary, textAlign: 'right' },
+  rowText: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.text, textAlign: 'right' },
+  rowSub: { fontSize: Math.max(10, 12 + fontSize - 16), color: theme.textSecondary, textAlign: 'right' },
 });

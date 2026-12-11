@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { DEMO_VERIFICATION_CODE } from '../data/MockDataContext';
 
 const CODE_LENGTH = DEMO_VERIFICATION_CODE.length;
@@ -15,6 +15,8 @@ const CODE_LENGTH = DEMO_VERIFICATION_CODE.length;
 // بتعرض الرقم اللي انكتب بالشاشة السابقة + خانات إدخال الكود
 // وخيار "تعديل الرقم" يرجعك للشاشة اللي قبلها
 export default function VerificationScreen({ route, navigation }) {
+  const { theme, fontSize, dark } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { fullPhone } = route.params;
   const [digits, setDigits] = useState(Array(CODE_LENGTH).fill(''));
   const [error, setError] = useState('');
@@ -51,6 +53,7 @@ export default function VerificationScreen({ route, navigation }) {
             key={index}
             ref={(ref) => (inputs.current[index] = ref)}
             style={styles.codeBox}
+            keyboardAppearance={dark ? 'dark' : 'light'}
             keyboardType="number-pad"
             maxLength={1}
             value={digit}
@@ -72,27 +75,27 @@ export default function VerificationScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background, padding: 24, paddingTop: 80 },
-  title: { fontSize: 24, fontWeight: '700', color: lightTheme.text, marginBottom: 8 },
-  subtitle: { fontSize: 14, color: lightTheme.textSecondary, marginBottom: 32 },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background, padding: 24, paddingTop: 80 },
+  title: { fontSize: Math.max(10, 24 + fontSize - 16), fontWeight: '700', color: theme.text, marginBottom: 8 },
+  subtitle: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.textSecondary, marginBottom: 32 },
   codeRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 20 },
-  codeBox: {
+  codeBox: { color: theme.text,
     width: 50,
     height: 56,
     borderWidth: 1,
-    borderColor: lightTheme.border,
+    borderColor: theme.border,
     borderRadius: 8,
     textAlign: 'center',
-    fontSize: 22,
+    fontSize: Math.max(10, 22 + fontSize - 16),
   },
   error: { color: '#E53935', textAlign: 'center', marginBottom: 10 },
   hint: {
     textAlign: 'center',
-    color: lightTheme.textSecondary,
-    fontSize: 12,
+    color: theme.textSecondary,
+    fontSize: Math.max(10, 12 + fontSize - 16),
     marginTop: 10,
     marginBottom: 30,
   },
-  editLink: { color: lightTheme.primary, textAlign: 'center', fontSize: 15, fontWeight: '600' },
+  editLink: { color: theme.primary, textAlign: 'center', fontSize: Math.max(10, 15 + fontSize - 16), fontWeight: '600' },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 
 // مكوّن فقاعة الرسالة (Message Bubble) — قابل لإعادة الاستخدام
 // بنستخدمه فعلياً بشاشتين: المحادثة الخاصة (PrivateChatScreen) والمجموعات
@@ -26,6 +26,8 @@ export default function MessageBubble({
   senderName,
   senderColor,
 }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   return (
     <View
       style={[
@@ -41,20 +43,20 @@ export default function MessageBubble({
       >
         {/* اسم المرسل يظهر بس بالمجموعات (لما يكون في senderName) */}
         {senderName ? (
-          <Text style={[styles.senderName, { color: senderColor || lightTheme.primary }]}>
+          <Text style={[styles.senderName, { color: fromMe ? '#14212B' : senderColor || theme.primary }]}>
             {senderName}
           </Text>
         ) : null}
 
-        <Text style={styles.text}>{text}</Text>
+        <Text style={[styles.text, fromMe && styles.outgoingText]}>{text}</Text>
 
         <View style={styles.metaRow}>
-          <Text style={styles.time}>{time}</Text>
+          <Text style={[styles.time, fromMe && styles.outgoingMeta]}>{time}</Text>
           {fromMe && (
             <Ionicons
               name="checkmark-done"
               size={14}
-              color={read ? lightTheme.primary : lightTheme.textSecondary}
+              color={read ? '#14212B' : '#40515E'}
               style={{ marginRight: 4 }}
             />
           )}
@@ -64,15 +66,17 @@ export default function MessageBubble({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme, fontSize) => StyleSheet.create({
   container: { flexDirection: 'row', marginVertical: 3, paddingHorizontal: 10 },
   containerOut: { justifyContent: 'flex-start' },
   containerIn: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '75%', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
-  bubbleOut: { backgroundColor: lightTheme.bubbleOut, borderBottomLeftRadius: 2 },
-  bubbleIn: { backgroundColor: lightTheme.bubbleIn, borderBottomRightRadius: 2 },
-  senderName: { fontSize: 12, fontWeight: '700', marginBottom: 2, textAlign: 'right' },
-  text: { fontSize: 15, color: lightTheme.text, textAlign: 'right' },
+  bubbleOut: { backgroundColor: theme.primary, borderBottomLeftRadius: 2 },
+  bubbleIn: { backgroundColor: theme.bubbleIn, borderBottomRightRadius: 2 },
+  senderName: { fontSize: Math.max(10, 12 + fontSize - 16), fontWeight: '700', marginBottom: 2, textAlign: 'right' },
+  text: { fontSize, color: theme.text, textAlign: 'right' },
+  outgoingText: { color: '#14212B' },
+  outgoingMeta: { color: '#14212B' },
   metaRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', marginTop: 4 },
-  time: { fontSize: 10, color: lightTheme.textSecondary },
+  time: { fontSize: 10, color: theme.textSecondary },
 });

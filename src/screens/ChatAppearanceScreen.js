@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme, darkTheme, accentColors } from '../theme/colors';
+import { accentColors } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 
 // شاشة 20: Chat Appearance
@@ -18,7 +19,7 @@ export default function ChatAppearanceScreen({ navigation }) {
     setFontSize,
   } = useMockData();
 
-  const theme = themeMode === 'dark' ? darkTheme : lightTheme;
+  const { theme } = useAppearance();
 
   const increaseFont = () => setFontSize((s) => Math.min(s + 2, 22));
   const decreaseFont = () => setFontSize((s) => Math.max(s - 2, 12));
@@ -99,7 +100,7 @@ export default function ChatAppearanceScreen({ navigation }) {
           مهما كان الوضع الحالي
         */}
         <View style={[styles.previewBubbleOut, { backgroundColor: accentColor }]}>
-          <Text style={{ color: '#fff', fontSize, textAlign: 'right' }}>
+          <Text style={{ color: '#14212B', fontSize, textAlign: 'right' }}>
             وهيك رسالتك انت
           </Text>
         </View>
