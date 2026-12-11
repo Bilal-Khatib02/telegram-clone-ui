@@ -140,8 +140,8 @@ export const initialChannels = [
 
 export const currentUser = {
   id: 'me',
-  name: 'إبراهيم سايمة',
-  username: '@ibrahim_s',
+  name: 'بلال الخطيب',
+  username: '@bilal_kh',
   phone: '+970 59 123 4567',
   avatarImage: userAvatarImage,
 };
