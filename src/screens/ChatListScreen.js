@@ -102,7 +102,7 @@ export default function ChatListScreen({ navigation }) {
             <Text style={styles.chatTime}>{lastPost?.time || ''}</Text>
           </View>
           <Text style={styles.chatPreview} numberOfLines={1}>
-            {lastPost?.text || `${channel.subscribers} مشترك`}
+            {lastPost?.text || lastPost?.caption || (lastPost?.type === 'image' ? 'صورة' : `${channel.subscribers} مشترك`)}
           </Text>
         </View>
       </TouchableOpacity>

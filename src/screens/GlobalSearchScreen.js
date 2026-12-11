@@ -72,7 +72,7 @@ export default function GlobalSearchScreen({ navigation }) {
             color: contact.avatarColor,
             image: contact.avatarImage,
             text: msg.text,
-            key: 'm' + msg.id,
+            key: ["private", chat.id, msg.id].join(":"),
           });
         }
       });
@@ -86,7 +86,7 @@ export default function GlobalSearchScreen({ navigation }) {
             color: lightTheme.primary,
             image: groupAvatarImage,
             text: msg.text,
-            key: 'gm' + msg.id,
+            key: ["group", group.id, msg.id].join(":"),
           });
         }
       });
