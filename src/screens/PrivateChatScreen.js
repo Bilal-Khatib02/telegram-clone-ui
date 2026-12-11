@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
@@ -19,6 +19,8 @@ import MessageBubble from '../components/MessageBubble';
 // بتاخد chatId من الشاشة اللي قبلها (ChatList) وبتعرض رسائل هاي المحادثة بالذات
 // تمام زي ما طلب المشروع: "ظهور نفس جهة الاتصال بشكل صحيح بين الشاشات المرتبطة"
 export default function PrivateChatScreen({ route, navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { chatId } = route.params;
   const { getPrivateChatById, getContactById, sendMessageToChat } = useMockData();
   const [text, setText] = useState('');
@@ -44,7 +46,7 @@ export default function PrivateChatScreen({ route, navigation }) {
           navigation.navigate('ContactProfile', { contactId: contact.id, chatId })
         }
       >
-        <Ionicons name="chevron-forward" size={22} color={lightTheme.text} onPress={() => navigation.goBack()} />
+        <Ionicons name="chevron-forward" size={22} color={theme.text} onPress={() => navigation.goBack()} />
         <Avatar name={contact.name} color={contact.avatarColor} image={contact.avatarImage} size={34} />
         <View style={{ marginRight: 8, flex: 1 }}>
           <Text style={styles.headerName}>{contact.name}</Text>
@@ -69,6 +71,7 @@ export default function PrivateChatScreen({ route, navigation }) {
       <View style={styles.composer}>
         <TextInput
           style={styles.input}
+          placeholderTextColor={theme.textSecondary}
           placeholder="اكتب رسالة..."
           value={text}
           onChangeText={setText}
@@ -82,38 +85,38 @@ export default function PrivateChatScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.chatBackground },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.chatBackground },
   header: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.background,
     paddingHorizontal: 12,
     paddingTop: 50,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  headerName: { fontSize: 15, fontWeight: '600', color: lightTheme.text, textAlign: 'right' },
-  headerStatus: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
+  headerName: { fontSize: Math.max(10, 15 + fontSize - 16), fontWeight: '600', color: theme.text, textAlign: 'right' },
+  headerStatus: { fontSize: 11, color: theme.textSecondary, textAlign: 'right' },
   composer: {
     flexDirection: 'row-reverse',
     alignItems: 'flex-end',
-    backgroundColor: '#fff',
+    backgroundColor: theme.background,
     padding: 8,
   },
-  input: {
+  input: { color: theme.text,
     flex: 1,
-    backgroundColor: lightTheme.chatBackground,
+    backgroundColor: theme.chatBackground,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: Math.max(10, 14 + fontSize - 16),
     textAlign: 'right',
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     width: 38,
     height: 38,
     borderRadius: 19,

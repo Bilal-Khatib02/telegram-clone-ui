@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 
@@ -16,6 +16,8 @@ import Avatar from '../components/Avatar';
 // قائمة جهات اتصال فيها بحث وتحديد متعدد
 // زر "التالي" ما يتفعّل إلا لما تختار شخص واحد على الأقل
 export default function SelectMembersScreen({ navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { contacts } = useMockData();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState([]);
@@ -36,7 +38,7 @@ export default function SelectMembersScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward" size={24} color={lightTheme.text} />
+          <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
           أعضاء جدد {selected.length > 0 ? `· تم اختيار ${selected.length}` : ''}
@@ -45,9 +47,10 @@ export default function SelectMembersScreen({ navigation }) {
       </View>
 
       <View style={styles.searchBar}>
-        <Ionicons name="search" size={15} color={lightTheme.textSecondary} />
+        <Ionicons name="search" size={15} color={theme.textSecondary} />
         <TextInput
           style={styles.searchInput}
+          placeholderTextColor={theme.textSecondary}
           placeholder="بحث..."
           value={query}
           onChangeText={setQuery}
@@ -84,8 +87,8 @@ export default function SelectMembersScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -94,19 +97,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 10,
   },
-  headerTitle: { fontSize: 15, fontWeight: '700', color: lightTheme.text },
+  headerTitle: { fontSize: Math.max(10, 15 + fontSize - 16), fontWeight: '700', color: theme.text },
   searchBar: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F0F0F0',
+    backgroundColor: theme.surface,
     borderRadius: 8,
     marginHorizontal: 16,
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginBottom: 10,
   },
-  searchInput: { flex: 1, fontSize: 13, textAlign: 'right' },
+  searchInput: { color: theme.text, flex: 1, fontSize: Math.max(10, 13 + fontSize - 16), textAlign: 'right' },
   row: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -119,19 +122,19 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: lightTheme.border,
+    borderColor: theme.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxActive: { backgroundColor: lightTheme.primary, borderColor: lightTheme.primary },
-  rowName: { fontSize: 14, color: lightTheme.text, textAlign: 'right' },
+  checkboxActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  rowName: { fontSize: Math.max(10, 14 + fontSize - 16), color: theme.text, textAlign: 'right' },
   nextButton: {
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     margin: 16,
     paddingVertical: 14,
     borderRadius: 24,
     alignItems: 'center',
   },
-  nextButtonDisabled: { backgroundColor: '#B0D8F2' },
-  nextButtonText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  nextButtonDisabled: { backgroundColor: theme.surface },
+  nextButtonText: { color: '#fff', fontSize: Math.max(10, 15 + fontSize - 16), fontWeight: '600' },
 });

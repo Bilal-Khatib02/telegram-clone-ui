@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 import { groupAvatarImage, channelAvatarImage } from '../data/mockData';
@@ -11,6 +11,8 @@ import { groupAvatarImage, channelAvatarImage } from '../data/mockData';
 // + أمثلة: محادثة مثبتة (pinned)، عداد غير مقروء (unreadCount)، محادثة مكتومة (muted)
 // وتحتها المجموعات والقنوات الموجودة، عشان توصل لكل الشاشات من مكان واحد
 export default function ChatListScreen({ navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { privateChats, groups, channels, getContactById } = useMockData();
 
   // المحادثات المثبتة بالأول
@@ -55,10 +57,10 @@ export default function ChatListScreen({ navigation }) {
               </Text>
               <View style={styles.badgesRow}>
                 {chat.muted && (
-                  <Ionicons name="volume-mute" size={16} color={lightTheme.textSecondary} style={{ marginLeft: 6 }} />
+                  <Ionicons name="volume-mute" size={16} color={theme.textSecondary} style={{ marginLeft: 6 }} />
                 )}
                 {chat.pinned && (
-                  <Ionicons name="pin" size={14} color={lightTheme.textSecondary} style={{ marginLeft: 6 }} />
+                  <Ionicons name="pin" size={14} color={theme.textSecondary} style={{ marginLeft: 6 }} />
                 )}
                 {chat.unreadCount > 0 && (
                   <View style={styles.unreadBadge}>
@@ -77,7 +79,7 @@ export default function ChatListScreen({ navigation }) {
       const lastMessage = group.messages[group.messages.length - 1];
       return (
         <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
-          <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} />
+          <Avatar name={group.name} color={theme.primary} image={groupAvatarImage} />
           <View style={styles.chatInfo}>
             <View style={styles.chatTopRow}>
               <Text style={styles.chatName}>{group.name}</Text>
@@ -95,7 +97,7 @@ export default function ChatListScreen({ navigation }) {
     const lastPost = channel.posts[channel.posts.length - 1];
     return (
       <TouchableOpacity style={styles.chatRow} onPress={() => openItem(item)}>
-        <Avatar name={channel.name} color={lightTheme.primary} image={channelAvatarImage} />
+        <Avatar name={channel.name} color={theme.primary} image={channelAvatarImage} />
         <View style={styles.chatInfo}>
           <View style={styles.chatTopRow}>
             <Text style={styles.chatName}>{channel.name}</Text>
@@ -114,11 +116,11 @@ export default function ChatListScreen({ navigation }) {
       {/* الهيدر: العنوان + أيقونات البحث والإعدادات */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
-          <Ionicons name="settings-outline" size={24} color={lightTheme.text} />
+          <Ionicons name="settings-outline" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>المحادثات</Text>
         <TouchableOpacity onPress={() => navigation.navigate('GlobalSearch')}>
-          <Ionicons name="search" size={22} color={lightTheme.text} />
+          <Ionicons name="search" size={22} color={theme.text} />
         </TouchableOpacity>
       </View>
 
@@ -141,15 +143,15 @@ export default function ChatListScreen({ navigation }) {
         style={styles.contactsShortcut}
         onPress={() => navigation.navigate('Contacts')}
       >
-        <Ionicons name="people" size={20} color={lightTheme.primary} />
+        <Ionicons name="people" size={20} color={theme.primary} />
         <Text style={styles.contactsShortcutText}>جهات الاتصال</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.background },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -158,9 +160,9 @@ const styles = StyleSheet.create({
     paddingTop: 54,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: lightTheme.text },
+  headerTitle: { fontSize: Math.max(10, 20 + fontSize - 16), fontWeight: '700', color: theme.text },
   chatRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -171,17 +173,17 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 12,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
     paddingBottom: 10,
   },
   chatTopRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', marginBottom: 4 },
-  chatName: { fontSize: 16, fontWeight: '600', color: lightTheme.text },
-  chatTime: { fontSize: 12, color: lightTheme.textSecondary },
+  chatName: { fontSize: Math.max(10, 16 + fontSize - 16), fontWeight: '600', color: theme.text },
+  chatTime: { fontSize: Math.max(10, 12 + fontSize - 16), color: theme.textSecondary },
   chatBottomRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
-  chatPreview: { flex: 1, color: lightTheme.textSecondary, fontSize: 14, textAlign: 'right' },
+  chatPreview: { flex: 1, color: theme.textSecondary, fontSize: Math.max(10, 14 + fontSize - 16), textAlign: 'right' },
   badgesRow: { flexDirection: 'row-reverse', alignItems: 'center' },
   unreadBadge: {
-    backgroundColor: lightTheme.unreadBadge,
+    backgroundColor: theme.unreadBadge,
     minWidth: 20,
     height: 20,
     borderRadius: 10,
@@ -197,7 +199,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
@@ -209,5 +211,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row-reverse',
     alignItems: 'center',
   },
-  contactsShortcutText: { color: lightTheme.primary, marginRight: 6, fontWeight: '600' },
+  contactsShortcutText: { fontSize, color: theme.primary, marginRight: 6, fontWeight: '600' },
 });

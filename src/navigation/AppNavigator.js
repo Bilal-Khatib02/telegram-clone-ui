@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import WelcomeScreen from '../screens/WelcomeScreen';
@@ -23,13 +23,22 @@ import NewChannelScreen from '../screens/NewChannelScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import ChatAppearanceScreen from '../screens/ChatAppearanceScreen';
 
+import useAppearance from '../theme/useAppearance';
+
 const Stack = createNativeStackNavigator();
 
 // كل الـ20 شاشة مربوطة ببعض هون. كل شاشة بتفتح اللي بعدها بـ
 // navigation.navigate('اسم الشاشة', { params }).
 export default function AppNavigator() {
+  const { theme, dark } = useAppearance();
+  const base = dark ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: { ...base.colors, primary: theme.primary, background: theme.background,
+      card: theme.background, text: theme.text, border: theme.border, notification: theme.primary },
+  };
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
         initialRouteName="Welcome"
         screenOptions={{ headerShown: false }}

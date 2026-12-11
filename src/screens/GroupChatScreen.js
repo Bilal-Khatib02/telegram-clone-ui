@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { lightTheme } from '../theme/colors';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
@@ -22,6 +22,8 @@ const NAME_COLORS = ['#E85C9E', '#3DB86F', '#F2A93B', '#9D6FE0', '#2AABEE'];
 // شاشة 12: Group Chat
 // بتعرض محادثة فيها عدة مشاركين، كل وحد باسمه ولونه المميز، مع فاصل تاريخ
 export default function GroupChatScreen({ route, navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { groupId } = route.params;
   const { getGroupById, getContactById, sendMessageToGroup } = useMockData();
   const [text, setText] = useState('');
@@ -29,7 +31,7 @@ export default function GroupChatScreen({ route, navigation }) {
   const group = getGroupById(groupId);
 
   const getSenderInfo = (senderId) => {
-    if (senderId === 'me') return { name: 'أنا', color: lightTheme.primary };
+    if (senderId === 'me') return { name: 'أنا', color: theme.primary };
     const contact = getContactById(senderId);
     const colorIndex = group.memberIds.indexOf(senderId) % NAME_COLORS.length;
     return { name: contact?.name || 'مجهول', color: NAME_COLORS[colorIndex] };
@@ -53,10 +55,10 @@ export default function GroupChatScreen({ route, navigation }) {
         <Ionicons
           name="chevron-forward"
           size={22}
-          color={lightTheme.text}
+          color={theme.text}
           onPress={() => navigation.goBack()}
         />
-        <Avatar name={group.name} color={lightTheme.primary} image={groupAvatarImage} size={34} />
+        <Avatar name={group.name} color={theme.primary} image={groupAvatarImage} size={34} />
         <View style={{ marginRight: 8, flex: 1 }}>
           <Text style={styles.headerName}>{group.name}</Text>
           <Text style={styles.headerStatus}>{group.memberIds.length} أعضاء</Text>
@@ -88,6 +90,7 @@ export default function GroupChatScreen({ route, navigation }) {
       <View style={styles.composer}>
         <TextInput
           style={styles.input}
+          placeholderTextColor={theme.textSecondary}
           placeholder="اكتب رسالة..."
           value={text}
           onChangeText={setText}
@@ -101,25 +104,25 @@ export default function GroupChatScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: lightTheme.chatBackground },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.chatBackground },
   header: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.background,
     paddingHorizontal: 12,
     paddingTop: 50,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: lightTheme.border,
+    borderBottomColor: theme.border,
   },
-  headerName: { fontSize: 15, fontWeight: '600', color: lightTheme.text, textAlign: 'right' },
-  headerStatus: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
+  headerName: { fontSize: Math.max(10, 15 + fontSize - 16), fontWeight: '600', color: theme.text, textAlign: 'right' },
+  headerStatus: { fontSize: 11, color: theme.textSecondary, textAlign: 'right' },
   dateSeparator: { alignItems: 'center', paddingVertical: 8 },
   dateText: {
     fontSize: 11,
-    color: lightTheme.textSecondary,
-    backgroundColor: '#fff',
+    color: theme.textSecondary,
+    backgroundColor: theme.background,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 10,
@@ -127,21 +130,21 @@ const styles = StyleSheet.create({
   composer: {
     flexDirection: 'row-reverse',
     alignItems: 'flex-end',
-    backgroundColor: '#fff',
+    backgroundColor: theme.background,
     padding: 8,
   },
-  input: {
+  input: { color: theme.text,
     flex: 1,
-    backgroundColor: lightTheme.chatBackground,
+    backgroundColor: theme.chatBackground,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: Math.max(10, 14 + fontSize - 16),
     textAlign: 'right',
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: lightTheme.primary,
+    backgroundColor: theme.primary,
     width: 38,
     height: 38,
     borderRadius: 19,

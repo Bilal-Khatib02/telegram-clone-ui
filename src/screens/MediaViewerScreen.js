@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import useAppearance from '../theme/useAppearance';
 import { useMockData } from '../data/MockDataContext';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -7,6 +8,8 @@ import { Ionicons } from '@expo/vector-icons';
 // بتعرض الصورة المختارة بالحجم الكامل مع المرسل والتاريخ وتعليق اختياري
 // وتقدر تتنقل يمين/يسار بين باقي الصور وترجع للمعرض (Shared Media)
 export default function MediaViewerScreen({ route, navigation }) {
+  const { theme, fontSize } = useAppearance();
+  const styles = createStyles(theme, fontSize);
   const { images, startIndex } = route.params;
   const [index, setIndex] = useState(startIndex);
 
@@ -21,7 +24,7 @@ export default function MediaViewerScreen({ route, navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-forward" size={24} color="#fff" />
+          <Ionicons name="chevron-forward" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerText}>
           {sender?.name} · {index + 1} / {images.length}
@@ -47,8 +50,8 @@ export default function MediaViewerScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+const createStyles = (theme, fontSize) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.background },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -57,12 +60,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
   },
-  headerText: { color: '#fff', fontSize: 13 },
+  headerText: { color: theme.text, fontSize: Math.max(10, 13 + fontSize - 16) },
   imageArea: { flex: 1, flexDirection: 'row' },
   navZone: { width: 60 },
-  image: { flex: 1, backgroundColor: '#2c2c2c', marginHorizontal: 4, borderRadius: 4 },
+  image: { flex: 1, backgroundColor: theme.chatBackground, marginHorizontal: 4, borderRadius: 4 },
   footer: { padding: 16, alignItems: 'center' },
-  caption: { color: '#eee', fontSize: 13, marginBottom: 4, textAlign: 'center' },
-  date: { color: '#999', fontSize: 11 },
+  caption: { color: theme.text, fontSize: Math.max(10, 13 + fontSize - 16), marginBottom: 4, textAlign: 'center' },
+  date: { color: theme.textSecondary, fontSize: 11 },
 });
 
