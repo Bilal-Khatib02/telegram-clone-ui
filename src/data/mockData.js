@@ -29,11 +29,16 @@ export const initialContacts = [
 export const initialPrivateChats = [
   {
     id: 'chat1',
+    files: [{ id: 'f2', name: 'عرض_تقديمي.pptx', size: '3.4 MB' }],
+    links: [{ id: 'l1', title: 'React Native Docs', url: 'reactnative.dev' }],
     contactId: 'c1',
     pinned: true,
     muted: false,
     unreadCount: 2,
-    media: [require('../../assets/images/sample1.png'), require('../../assets/images/sample2.png')],
+    media: [
+      { source: require('../../assets/images/sample1.png'), senderId: 'c1', date: '2026-12-10' },
+      { source: require('../../assets/images/sample2.png'), senderId: 'c1', date: '2026-12-11' },
+    ],
     messages: [
       { id: 'm1', text: 'أهلا، كيفك؟', fromMe: false, time: '09:10' },
       { id: 'm2', text: 'تمام الحمد لله، وانت؟', fromMe: true, time: '09:12', read: true },
@@ -46,7 +51,9 @@ export const initialPrivateChats = [
     pinned: false,
     muted: true,
     unreadCount: 0,
-    media: [require('../../assets/images/sample3.png')],
+    media: [
+      { source: require('../../assets/images/sample3.png'), senderId: 'c2', date: '2026-12-10' },
+    ],
     messages: [
       { id: 'm1', text: 'بعتلك الملف ع الإيميل', fromMe: false, time: 'أمس' },
       { id: 'm2', text: 'وصلني شكراً', fromMe: true, time: 'أمس', read: true },
@@ -69,7 +76,10 @@ export const initialPrivateChats = [
     pinned: false,
     muted: false,
     unreadCount: 0,
-    media: [require('../../assets/images/sample5.png'), require('../../assets/images/sample6.png')],
+    media: [
+      { source: require('../../assets/images/sample5.png'), senderId: 'c4', date: '2026-12-10' },
+      { source: require('../../assets/images/sample6.png'), senderId: 'c4', date: '2026-12-11' },
+    ],
     messages: [
       { id: 'm1', text: 'شكراً كتير ❤️', fromMe: false, time: 'الأحد' },
     ],
@@ -79,12 +89,17 @@ export const initialPrivateChats = [
 export const initialGroups = [
   {
     id: 'g1',
+    files: [{ id: 'f1', name: 'تقرير_المشروع.pdf', size: '1.2 MB' }],
+    links: [{ id: 'l2', title: 'Expo Docs', url: 'docs.expo.dev' }],
     name: 'شباب الكورس',
     description: 'مجموعة لمتابعة المشروع والواجبات',
     memberIds: ['c1', 'c2', 'c3', 'c4'],
     adminId: 'c1',
     muted: false,
-    media: [require('../../assets/images/sample2.png'), require('../../assets/images/sample4.png')],
+    media: [
+      { source: require('../../assets/images/sample2.png'), senderId: 'c1', date: '2026-12-10' },
+      { source: require('../../assets/images/sample4.png'), senderId: 'c2', date: '2026-12-11' },
+    ],
     messages: [
       { id: 'gm1', text: 'السلام عليكم', fromMe: false, senderId: 'c1', time: '10:00' },
       { id: 'gm2', text: 'وعليكم السلام', fromMe: false, senderId: 'c2', time: '10:01' },
@@ -143,15 +158,3 @@ export const sampleImages = [
 ];
 
 export const channelPostImage = require('../../assets/images/channel_post.png');
-
-export const sharedMediaSample = {
-  media: sampleImages,
-  files: [
-    { id: 'f1', name: 'تقرير_المشروع.pdf', size: '1.2 MB' },
-    { id: 'f2', name: 'عرض_تقديمي.pptx', size: '3.4 MB' },
-  ],
-  links: [
-    { id: 'l1', title: 'React Native Docs', url: 'reactnative.dev' },
-    { id: 'l2', title: 'Expo Docs', url: 'docs.expo.dev' },
-  ],
-};

@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { lightTheme } from '../theme/colors';
-import { sharedMediaSample } from '../data/mockData';
 import { useMockData } from '../data/MockDataContext';
 
 const TABS = ['media', 'files', 'links'];
@@ -28,7 +27,7 @@ export default function SharedMediaScreen({ route, navigation }) {
 
   const chat = chatId ? getPrivateChatById(chatId) : null;
   const group = groupId ? getGroupById(groupId) : null;
-  const media = chat?.media || group?.media || [];
+  const { media = [], files = [], links = [] } = chat ?? group ?? {};
 
   const renderContent = () => {
     if (activeTab === 'media') {
@@ -37,6 +36,7 @@ export default function SharedMediaScreen({ route, navigation }) {
       }
       return (
         <FlatList
+          key="media"
           data={media}
           numColumns={3}
           keyExtractor={(item, index) => 'media-' + index}
@@ -47,11 +47,11 @@ export default function SharedMediaScreen({ route, navigation }) {
                 navigation.navigate('MediaViewer', {
                   images: media,
                   startIndex: index,
-                  contactName: title,
+                  
                 })
               }
             >
-              <Image source={item} style={styles.mediaThumbImage} />
+              <Image source={item.source} style={styles.mediaThumbImage} />
             </TouchableOpacity>
           )}
         />
@@ -61,7 +61,9 @@ export default function SharedMediaScreen({ route, navigation }) {
     if (activeTab === 'files') {
       return (
         <FlatList
-          data={sharedMediaSample.files}
+          key="files"
+          data={files}
+          ListEmptyComponent={<Text style={styles.emptyText}>ما في ملفات مشتركة</Text>}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.fileRow}>
@@ -78,7 +80,9 @@ export default function SharedMediaScreen({ route, navigation }) {
 
     return (
       <FlatList
-        data={sharedMediaSample.links}
+        key="links"
+        data={links}
+        ListEmptyComponent={<Text style={styles.emptyText}>ما في روابط مشتركة</Text>}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.fileRow}>
@@ -156,3 +160,5 @@ const styles = StyleSheet.create({
   fileSize: { fontSize: 11, color: lightTheme.textSecondary, textAlign: 'right' },
   emptyText: { textAlign: 'center', color: lightTheme.textSecondary, marginTop: 30, fontSize: 13 },
 });
+
+
